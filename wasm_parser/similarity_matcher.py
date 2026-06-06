@@ -26,6 +26,66 @@ def jaccard_similarity(set_a, set_b):
     return intersection / union if union > 0 else 0.0
 
 
+def levenshtein_distance(seq_a, seq_b):
+    m, n = len(seq_a), len(seq_b)
+    if m == 0:
+        return n
+    if n == 0:
+        return m
+    
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    
+    for i in range(m + 1):
+        dp[i][0] = i
+    for j in range(n + 1):
+        dp[0][j] = j
+    
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            cost = 0 if seq_a[i - 1] == seq_b[j - 1] else 1
+            dp[i][j] = min(
+                dp[i - 1][j] + 1,
+                dp[i][j - 1] + 1,
+                dp[i - 1][j - 1] + cost
+            )
+    
+    return dp[m][n]
+
+
+def edit_distance_similarity(seq_a, seq_b):
+    if not seq_a and not seq_b:
+        return 1.0
+    if not seq_a or not seq_b:
+        return 0.0
+    
+    distance = levenshtein_distance(seq_a, seq_b)
+    max_len = max(len(seq_a), len(seq_b))
+    return 1.0 - (distance / max_len)
+
+
+def skeleton_sequence_similarity(skel_a, skel_b):
+    if not skel_a and not skel_b:
+        return 0.0
+    if not skel_a or not skel_b:
+        return 0.0
+    
+    min_len = min(len(skel_a), len(skel_b))
+    matches = 0
+    for i in range(min_len):
+        if skel_a[i] == skel_b[i]:
+            matches += 1
+    
+    seq_match = matches / max(len(skel_a), len(skel_b))
+    
+    set_sim = jaccard_similarity(skel_a, skel_b)
+    
+    complexity_penalty_a = min(1.0, len(skel_a) / 4.0)
+    complexity_penalty_b = min(1.0, len(skel_b) / 4.0)
+    complexity_factor = (complexity_penalty_a + complexity_penalty_b) / 2.0
+    
+    return (0.6 * seq_match + 0.4 * set_sim) * complexity_factor
+
+
 def longest_common_subsequence(seq_a, seq_b):
     m, n = len(seq_a), len(seq_b)
     if m == 0 or n == 0:
@@ -152,10 +212,10 @@ def combined_similarity(fp_a, fp_b):
         fp_b.get('normalized_opcodes', [])
     )
     
-    skeleton_jaccard = jaccard_similarity(
-        fp_a.get('structure_skeleton', []),
-        fp_b.get('structure_skeleton', [])
-    )
+    skel_a = fp_a.get('structure_skeleton', [])
+    skel_b = fp_b.get('structure_skeleton', [])
+    skeleton_seq = skeleton_sequence_similarity(skel_a, skel_b)
+    skeleton_jaccard = jaccard_similarity(skel_a, skel_b)
     
     ngram_scores = []
     for n in [2, 3, 4]:
@@ -172,20 +232,24 @@ def combined_similarity(fp_a, fp_b):
     lcs_result = lcs_with_alignment(opcodes_a, opcodes_b)
     lcs_ratio = lcs_result['similarity_ratio']
     
+    edit_sim = edit_distance_similarity(opcodes_a, opcodes_b)
+    
     weights = {
-        'signature_cosine': 0.35,
-        'opcodes_jaccard': 0.20,
-        'skeleton_jaccard': 0.15,
-        'ngram_avg': 0.15,
-        'lcs_ratio': 0.15,
+        'signature_cosine': 0.12,
+        'opcodes_jaccard': 0.12,
+        'skeleton_seq': 0.18,
+        'ngram_avg': 0.32,
+        'lcs_ratio': 0.18,
+        'edit_sim': 0.08,
     }
     
     total = (
         weights['signature_cosine'] * sig_cosine +
         weights['opcodes_jaccard'] * opcodes_jaccard +
-        weights['skeleton_jaccard'] * skeleton_jaccard +
+        weights['skeleton_seq'] * skeleton_seq +
         weights['ngram_avg'] * ngram_avg +
-        weights['lcs_ratio'] * lcs_ratio
+        weights['lcs_ratio'] * lcs_ratio +
+        weights['edit_sim'] * edit_sim
     )
     
     return {
@@ -193,9 +257,11 @@ def combined_similarity(fp_a, fp_b):
         'component_scores': {
             'signature_cosine': round(sig_cosine, 6),
             'opcodes_jaccard': round(opcodes_jaccard, 6),
+            'skeleton_seq': round(skeleton_seq, 6),
             'skeleton_jaccard': round(skeleton_jaccard, 6),
             'ngram_avg': round(ngram_avg, 6),
             'lcs_ratio': round(lcs_ratio, 6),
+            'edit_sim': round(edit_sim, 6),
         },
         'lcs_result': lcs_result,
     }

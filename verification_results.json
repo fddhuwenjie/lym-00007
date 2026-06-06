@@ -1,0 +1,114 @@
+{
+  "results": [
+    {
+      "a": "fibonacci",
+      "b": "fibonacci_iterative",
+      "type": "homologous",
+      "score": 0.309765,
+      "components": {
+        "edit_sim": 0.305556,
+        "lcs_ratio": 0.305556,
+        "ngram_avg": 0.119078,
+        "opcodes_jaccard": 0.470588,
+        "signature_cosine": 0.711205,
+        "skeleton_jaccard": 0.4,
+        "skeleton_seq": 0.28
+      }
+    },
+    {
+      "a": "arithmetic_variants",
+      "b": "arithmetic_variants_opt",
+      "type": "homologous",
+      "score": 0.865,
+      "components": {
+        "edit_sim": 1.0,
+        "lcs_ratio": 1.0,
+        "ngram_avg": 1.0,
+        "opcodes_jaccard": 1.0,
+        "signature_cosine": 1.0,
+        "skeleton_jaccard": 1.0,
+        "skeleton_seq": 0.25
+      }
+    },
+    {
+      "a": "fibonacci",
+      "b": "simple_arithmetic",
+      "type": "unrelated",
+      "score": 0.244413,
+      "components": {
+        "edit_sim": 0.294118,
+        "lcs_ratio": 0.294118,
+        "ngram_avg": 0.016667,
+        "opcodes_jaccard": 0.454545,
+        "signature_cosine": 0.806784,
+        "skeleton_jaccard": 0.25,
+        "skeleton_seq": 0.0625
+      }
+    },
+    {
+      "a": "arithmetic_variants",
+      "b": "memory_rw",
+      "type": "unrelated",
+      "score": 0.316841,
+      "components": {
+        "edit_sim": 0.5,
+        "lcs_ratio": 0.5,
+        "ngram_avg": 0.047619,
+        "opcodes_jaccard": 0.333333,
+        "signature_cosine": 0.721688,
+        "skeleton_jaccard": 1.0,
+        "skeleton_seq": 0.25
+      }
+    },
+    {
+      "a": "fibonacci_iterative",
+      "b": "control_flow",
+      "type": "unrelated",
+      "score": 0.278135,
+      "components": {
+        "edit_sim": 0.222222,
+        "lcs_ratio": 0.25,
+        "ngram_avg": 0.045167,
+        "opcodes_jaccard": 0.5,
+        "signature_cosine": 0.7542,
+        "skeleton_jaccard": 0.4,
+        "skeleton_seq": 0.28
+      }
+    },
+    {
+      "a": "fibonacci",
+      "b": "memory_rw",
+      "type": "unrelated",
+      "score": 0.159489,
+      "components": {
+        "edit_sim": 0.176471,
+        "lcs_ratio": 0.176471,
+        "ngram_avg": 0.0,
+        "opcodes_jaccard": 0.181818,
+        "signature_cosine": 0.671156,
+        "skeleton_jaccard": 0.25,
+        "skeleton_seq": 0.0625
+      }
+    }
+  ],
+  "summary": {
+    "homologous": {
+      "average": 0.5873825,
+      "min": 0.309765,
+      "max": 0.865,
+      "count": 2
+    },
+    "unrelated": {
+      "average": 0.24971949999999998,
+      "min": 0.159489,
+      "max": 0.316841,
+      "count": 4
+    },
+    "gap": {
+      "average_gap": 0.33766300000000005,
+      "min_gap": -0.007075999999999971,
+      "all_hom_gt_unrel": false,
+      "average_gap_gt_02": true
+    }
+  }
+}

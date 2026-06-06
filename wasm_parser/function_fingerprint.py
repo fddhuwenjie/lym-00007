@@ -80,6 +80,32 @@ def _normalize_instruction(instr):
             return f"{normalized}:{const_cat}"
         return normalized
     
+    parts = opcode.split('.')
+    if len(parts) == 2:
+        base_type, op = parts
+        if base_type in ('i32', 'i64', 'f32', 'f64'):
+            if op in ('add', 'sub', 'mul', 'div_s', 'div_u', 'rem_s', 'rem_u'):
+                return f"{base_type.upper()}_{op.upper().replace('_', '')}"
+            elif op in ('eq', 'ne', 'lt_s', 'lt_u', 'gt_s', 'gt_u', 'le_s', 'le_u'):
+                suffix = op.replace('_s', '').replace('_u', '')
+                signed = '_S' if '_s' in op else ('_U' if '_u' in op else '')
+                return f"{base_type.upper()}_CMP_{suffix.upper()}{signed}"
+            elif op in ('and', 'or', 'xor', 'shl', 'shr_s', 'shr_u'):
+                return f"{base_type.upper()}_BIT_{op.upper().replace('_', '')}"
+            elif op in ('eqz'):
+                return f"{base_type.upper()}_CMP_EQZ"
+            elif op in ('load', 'store', 'load8_s', 'load8_u', 'load16_s', 'load16_u',
+                        'store8', 'store16', 'load32_s', 'load32_u', 'store32',
+                        'load64', 'store64'):
+                width = ''.join(c for c in op if c.isdigit())
+                if 'load' in op:
+                    suffix = '_S' if '_s' in op else ('_U' if '_u' in op else '')
+                    return f"{base_type.upper()}_LOAD_{width if width else 'FULL'}{suffix}"
+                else:
+                    return f"{base_type.upper()}_STORE_{width if width else 'FULL'}"
+            elif op in ('const'):
+                return f"CONST_{base_type.upper()}"
+    
     return opcode.upper()
 
 
