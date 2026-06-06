@@ -1,7 +1,7 @@
 import base64
 from flask import Flask, request, jsonify
 
-from wasm_parser import WasmParser, Disassembler, ControlFlowAnalyzer, ModuleStats
+from wasm_parser import WasmParser, Disassembler, ControlFlowAnalyzer, CallGraphAnalyzer, ModuleStats
 from wasm_parser import test_samples
 
 app = Flask(__name__)
@@ -36,9 +36,11 @@ def health():
             'POST /api/disassemble - Disassemble function',
             'POST /api/disassemble/all - Disassemble entire module',
             'POST /api/cfg - Control flow graph',
+            'POST /api/call_graph - Function call graph',
             'POST /api/stats - Module statistics',
             'GET /api/samples - List test samples',
             'GET /api/samples/<name> - Get sample binary data',
+            'GET /api/samples/<name>/call_graph - Get call graph for sample',
         ]
     })
 
@@ -197,6 +199,22 @@ def api_cfg():
         return _error_response(f'CFG error: {str(e)}')
 
 
+@app.route('/api/call_graph', methods=['POST'])
+def api_call_graph():
+    try:
+        wasm_data = _get_wasm_data()
+        if not wasm_data:
+            return _error_response('No WASM data provided. Send binary data or JSON with wasm_base64/wasm_hex')
+
+        parser = WasmParser(wasm_data)
+        analyzer = CallGraphAnalyzer(parser)
+        result = analyzer.build_call_graph()
+
+        return jsonify(result)
+    except Exception as e:
+        return _error_response(f'Call graph error: {str(e)}')
+
+
 @app.route('/api/stats', methods=['POST'])
 def api_stats():
     try:
@@ -250,6 +268,26 @@ def api_sample_get(name):
     })
 
 
+@app.route('/api/samples/<name>/call_graph', methods=['GET'])
+def api_sample_call_graph(name):
+    sample = test_samples.get_sample_by_name(name)
+    if not sample:
+        return _error_response(f'Sample "{name}" not found', 404)
+
+    try:
+        parser = WasmParser(sample['binary'])
+        analyzer = CallGraphAnalyzer(parser)
+        result = analyzer.build_call_graph()
+
+        return jsonify({
+            'sample': name,
+            'description': sample['description'],
+            **result
+        })
+    except Exception as e:
+        return _error_response(f'Call graph error: {str(e)}')
+
+
 @app.route('/api/samples/<name>/<endpoint>', methods=['GET'])
 def api_sample_test(name, endpoint):
     sample = test_samples.get_sample_by_name(name)
@@ -297,11 +335,13 @@ if __name__ == '__main__':
     print('  GET  /api/health')
     print('  GET  /api/samples')
     print('  GET  /api/samples/<name>')
+    print('  GET  /api/samples/<name>/call_graph')
     print('  POST /api/structure')
     print('  POST /api/types')
     print('  POST /api/disassemble?func=N')
     print('  POST /api/disassemble/all')
     print('  POST /api/cfg?func=N')
+    print('  POST /api/call_graph')
     print('  POST /api/stats')
     print()
     print('Test samples available:')

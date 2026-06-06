@@ -631,6 +631,258 @@ def create_with_imports() -> dict:
     }
 
 
+def create_mutual_recursion() -> dict:
+    """
+    (module
+      (import "env" "log" (func $log (param i32)))
+      (type $t0 (func (param i32) (result i32)))
+      (type $t1 (func (param i32)))
+      (table $t 10 funcref)
+      (func $is_even (param i32) (result i32)
+        local.get 0
+        i32.eqz
+        if (result i32)
+          i32.const 1
+        else
+          local.get 0
+          i32.const 1
+          i32.sub
+          call $is_odd
+        end
+      )
+      (func $is_odd (param i32) (result i32)
+        local.get 0
+        i32.eqz
+        if (result i32)
+          i32.const 0
+        else
+          local.get 0
+          i32.const 1
+          i32.sub
+          call $is_even
+        end
+      )
+      (func $factorial (param i32) (result i32)
+        local.get 0
+        i32.const 2
+        i32.lt_u
+        if (result i32)
+          i32.const 1
+        else
+          local.get 0
+          local.get 0
+          i32.const 1
+          i32.sub
+          call $factorial
+          i32.mul
+        end
+      )
+      (func $call_via_table (param i32) (result i32)
+        local.get 0
+        call_indirect (type $t0)
+      )
+      (func $main (param i32) (result i32)
+        local.get 0
+        call $is_even
+        local.tee 1
+        call $log
+        local.get 0
+        call $factorial
+        local.get 1
+        call $call_via_table
+        i32.add
+      )
+      (elem (i32.const 0) $is_even $is_odd $factorial)
+      (export "is_even" (func $is_even))
+      (export "is_odd" (func $is_odd))
+      (export "factorial" (func $factorial))
+      (export "main" (func $main))
+    )
+    """
+    type_section = bytes([
+        0x03,
+        0x60, 0x01, 0x7F, 0x01, 0x7F,
+        0x60, 0x01, 0x7F, 0x00,
+        0x60, 0x00, 0x01, 0x7F
+    ])
+
+    import_section = bytes([
+        0x01,
+    ]) + _encode_string("env") + _encode_string("log") + bytes([0x00, 0x01])
+
+    func_section = bytes([0x05, 0x00, 0x00, 0x00, 0x00, 0x00])
+
+    table_section = bytes([
+        0x01, 0x70, 0x00, 0x0A
+    ])
+
+    export_section = (
+        bytes([0x04]) +
+        _encode_string("is_even") + bytes([0x00, 0x01]) +
+        _encode_string("is_odd") + bytes([0x00, 0x02]) +
+        _encode_string("factorial") + bytes([0x00, 0x03]) +
+        _encode_string("main") + bytes([0x00, 0x05])
+    )
+
+    elem_section = (
+        bytes([0x01, 0x00, 0x41, 0x00, 0x0B, 0x03, 0x01, 0x02, 0x03])
+    )
+
+    func_is_even = bytes([
+        0x00,
+        0x20, 0x00,
+        0x45,
+        0x04, 0x7F,
+        0x41, 0x01,
+        0x05,
+        0x20, 0x00,
+        0x41, 0x01,
+        0x6B,
+        0x10, 0x02,
+        0x0B,
+        0x0B
+    ])
+
+    func_is_odd = bytes([
+        0x00,
+        0x20, 0x00,
+        0x45,
+        0x04, 0x7F,
+        0x41, 0x00,
+        0x05,
+        0x20, 0x00,
+        0x41, 0x01,
+        0x6B,
+        0x10, 0x01,
+        0x0B,
+        0x0B
+    ])
+
+    func_factorial = bytes([
+        0x00,
+        0x20, 0x00,
+        0x41, 0x02,
+        0x49,
+        0x04, 0x7F,
+        0x41, 0x01,
+        0x05,
+        0x20, 0x00,
+        0x20, 0x00,
+        0x41, 0x01,
+        0x6B,
+        0x10, 0x03,
+        0x6C,
+        0x0B,
+        0x0B
+    ])
+
+    func_call_via_table = bytes([
+        0x00,
+        0x20, 0x00,
+        0x11, 0x00, 0x00,
+        0x0B
+    ])
+
+    func_main_body = bytes([
+        0x01, 0x01, 0x7F,
+        0x20, 0x00,
+        0x10, 0x01,
+        0x22, 0x01,
+        0x10, 0x00,
+        0x20, 0x00,
+        0x10, 0x03,
+        0x20, 0x01,
+        0x10, 0x04,
+        0x6A,
+        0x0B
+    ])
+
+    code_section = (
+        bytes([0x05]) +
+        _leb128_u(len(func_is_even)) + func_is_even +
+        _leb128_u(len(func_is_odd)) + func_is_odd +
+        _leb128_u(len(func_factorial)) + func_factorial +
+        _leb128_u(len(func_call_via_table)) + func_call_via_table +
+        _leb128_u(len(func_main_body)) + func_main_body
+    )
+
+    wasm = _encode_header()
+    wasm += _encode_section(1, type_section)
+    wasm += _encode_section(2, import_section)
+    wasm += _encode_section(3, func_section)
+    wasm += _encode_section(4, table_section)
+    wasm += _encode_section(7, export_section)
+    wasm += _encode_section(9, elem_section)
+    wasm += _encode_section(10, code_section)
+
+    return {
+        'name': 'mutual_recursion',
+        'description': 'Mutual recursion: is_even/is_odd, self-recursion: factorial, plus call_indirect via table',
+        'wat_source': '''(module
+  (import "env" "log" (func $log (param i32)))
+  (type $t0 (func (param i32) (result i32)))
+  (type $t1 (func (param i32)))
+  (table $t 10 funcref)
+  (func $is_even (param i32) (result i32)
+    local.get 0
+    i32.eqz
+    if (result i32)
+      i32.const 1
+    else
+      local.get 0
+      i32.const 1
+      i32.sub
+      call $is_odd
+    end)
+  (func $is_odd (param i32) (result i32)
+    local.get 0
+    i32.eqz
+    if (result i32)
+      i32.const 0
+    else
+      local.get 0
+      i32.const 1
+      i32.sub
+      call $is_even
+    end)
+  (func $factorial (param i32) (result i32)
+    local.get 0
+    i32.const 2
+    i32.lt_u
+    if (result i32)
+      i32.const 1
+    else
+      local.get 0
+      local.get 0
+      i32.const 1
+      i32.sub
+      call $factorial
+      i32.mul
+    end)
+  (func $call_via_table (param i32) (result i32)
+    local.get 0
+    call_indirect (type $t0))
+  (func $main (param i32) (result i32)
+    (local i32)
+    local.get 0
+    call $is_even
+    local.tee 1
+    call $log
+    local.get 0
+    call $factorial
+    local.get 1
+    call $call_via_table
+    i32.add)
+  (elem (i32.const 0) $is_even $is_odd $factorial)
+  (export "is_even" (func $is_even))
+  (export "is_odd" (func $is_odd))
+  (export "factorial" (func $factorial))
+  (export "main" (func $main)))''',
+        'binary': wasm,
+        'hex': wasm.hex()
+    }
+
+
 def get_all_samples() -> list:
     return [
         create_simple_arithmetic(),
@@ -640,6 +892,7 @@ def get_all_samples() -> list:
         create_multi_function(),
         create_fibonacci(),
         create_with_imports(),
+        create_mutual_recursion(),
     ]
 
 
