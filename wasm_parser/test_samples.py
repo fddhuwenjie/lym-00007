@@ -883,6 +883,471 @@ def create_mutual_recursion() -> dict:
     }
 
 
+def create_fibonacci_iterative() -> dict:
+    """
+    (module
+      (type $0 (func (param i32) (result i32)))
+      (func $0 (type $0)
+        (local i32 i32 i32)
+        local.get 0
+        i32.const 2
+        i32.lt_u
+        if (result i32)
+          local.get 0
+        else
+          i32.const 0
+          local.set 1
+          i32.const 1
+          local.set 2
+          i32.const 2
+          local.set 3
+          block
+            loop
+              local.get 3
+              local.get 0
+              i32.gt_u
+              br_if 1
+              local.get 1
+              local.get 2
+              i32.add
+              local.set 4
+              local.get 2
+              local.set 1
+              local.get 4
+              local.set 2
+              local.get 3
+              i32.const 1
+              i32.add
+              local.set 3
+              br 0
+            end
+          end
+          local.get 2
+        end
+      )
+      (export "fib_iter" (func $0))
+    )
+    """
+    type_section = bytes([
+        0x01,
+        0x60, 0x01, 0x7F, 0x01, 0x7F
+    ])
+
+    func_section = bytes([0x01, 0x00])
+
+    export_section = (
+        bytes([0x01]) +
+        _encode_string("fib_iter") +
+        bytes([0x00, 0x00])
+    )
+
+    func_body = bytes([
+        0x03, 0x01, 0x7F, 0x01, 0x7F, 0x01, 0x7F,
+        0x20, 0x00,
+        0x41, 0x02,
+        0x49,
+        0x04, 0x7F,
+        0x20, 0x00,
+        0x05,
+        0x41, 0x00,
+        0x21, 0x01,
+        0x41, 0x01,
+        0x21, 0x02,
+        0x41, 0x02,
+        0x21, 0x03,
+        0x02, 0x40,
+        0x03, 0x40,
+        0x20, 0x03,
+        0x20, 0x00,
+        0x4A,
+        0x0D, 0x01,
+        0x20, 0x01,
+        0x20, 0x02,
+        0x6A,
+        0x21, 0x04,
+        0x20, 0x02,
+        0x21, 0x01,
+        0x20, 0x04,
+        0x21, 0x02,
+        0x20, 0x03,
+        0x41, 0x01,
+        0x6A,
+        0x21, 0x03,
+        0x0C, 0x00,
+        0x0B,
+        0x0B,
+        0x20, 0x02,
+        0x0B,
+        0x0B
+    ])
+    code_section = bytes([0x01]) + _leb128_u(len(func_body)) + func_body
+
+    wasm = _encode_header()
+    wasm += _encode_section(1, type_section)
+    wasm += _encode_section(3, func_section)
+    wasm += _encode_section(7, export_section)
+    wasm += _encode_section(10, code_section)
+
+    return {
+        'name': 'fibonacci_iterative',
+        'description': 'Iterative Fibonacci (homologous to fibonacci recursive)',
+        'wat_source': '''(module
+  (func $fib_iter (param i32) (result i32)
+    (local i32 i32 i32)
+    local.get 0
+    i32.const 2
+    i32.lt_u
+    if (result i32)
+      local.get 0
+    else
+      i32.const 0
+      local.set 1
+      i32.const 1
+      local.set 2
+      i32.const 2
+      local.set 3
+      block
+        loop
+          local.get 3
+          local.get 0
+          i32.gt_u
+          br_if 1
+          local.get 1
+          local.get 2
+          i32.add
+          local.set 4
+          local.get 2
+          local.set 1
+          local.get 4
+          local.set 2
+          local.get 3
+          i32.const 1
+          i32.add
+          local.set 3
+          br 0
+        end
+      end
+      local.get 2
+    end)
+  (export "fib_iter" (func 0)))''',
+        'binary': wasm,
+        'hex': wasm.hex()
+    }
+
+
+def create_arithmetic_variants() -> dict:
+    """
+    Multiple functions with same arithmetic pattern but different constants.
+    For testing clustering of similar functions.
+    
+    (module
+      (type $0 (func (param i32 i32) (result i32)))
+      
+      ;; func0: (a + b) * 3 - 5
+      (func $0 (type $0)
+        local.get 0
+        local.get 1
+        i32.add
+        i32.const 3
+        i32.mul
+        i32.const 5
+        i32.sub
+      )
+      
+      ;; func1: (a + b) * 7 - 11  (same structure, different constants)
+      (func $1 (type $0)
+        local.get 0
+        local.get 1
+        i32.add
+        i32.const 7
+        i32.mul
+        i32.const 11
+        i32.sub
+      )
+      
+      ;; func2: (a + b) * 4 - 8  (same structure, different constants)
+      (func $2 (type $0)
+        local.get 0
+        local.get 1
+        i32.add
+        i32.const 4
+        i32.mul
+        i32.const 8
+        i32.sub
+      )
+      
+      ;; func3: (a * b) + 2  (different structure)
+      (func $3 (type $0)
+        local.get 0
+        local.get 1
+        i32.mul
+        i32.const 2
+        i32.add
+      )
+      
+      ;; func4: (a - b) * 6 + 9  (similar to func0/1/2 but sub instead of final sub)
+      (func $4 (type $0)
+        local.get 0
+        local.get 1
+        i32.sub
+        i32.const 6
+        i32.mul
+        i32.const 9
+        i32.add
+      )
+      
+      (export "calc0" (func $0))
+      (export "calc1" (func $1))
+      (export "calc2" (func $2))
+      (export "calc3" (func $3))
+      (export "calc4" (func $4))
+    )
+    """
+    type_section = bytes([
+        0x01,
+        0x60, 0x02, 0x7F, 0x7F, 0x01, 0x7F
+    ])
+
+    func_section = bytes([0x05, 0x00, 0x00, 0x00, 0x00, 0x00])
+
+    export_section = (
+        bytes([0x05]) +
+        _encode_string("calc0") + bytes([0x00, 0x00]) +
+        _encode_string("calc1") + bytes([0x00, 0x01]) +
+        _encode_string("calc2") + bytes([0x00, 0x02]) +
+        _encode_string("calc3") + bytes([0x00, 0x03]) +
+        _encode_string("calc4") + bytes([0x00, 0x04])
+    )
+
+    func0_body = bytes([
+        0x00,
+        0x20, 0x00,
+        0x20, 0x01,
+        0x6A,
+        0x41, 0x03,
+        0x6C,
+        0x41, 0x05,
+        0x6B,
+        0x0B
+    ])
+
+    func1_body = bytes([
+        0x00,
+        0x20, 0x00,
+        0x20, 0x01,
+        0x6A,
+        0x41, 0x07,
+        0x6C,
+        0x41, 0x0B,
+        0x6B,
+        0x0B
+    ])
+
+    func2_body = bytes([
+        0x00,
+        0x20, 0x00,
+        0x20, 0x01,
+        0x6A,
+        0x41, 0x04,
+        0x6C,
+        0x41, 0x08,
+        0x6B,
+        0x0B
+    ])
+
+    func3_body = bytes([
+        0x00,
+        0x20, 0x00,
+        0x20, 0x01,
+        0x6C,
+        0x41, 0x02,
+        0x6A,
+        0x0B
+    ])
+
+    func4_body = bytes([
+        0x00,
+        0x20, 0x00,
+        0x20, 0x01,
+        0x6B,
+        0x41, 0x06,
+        0x6C,
+        0x41, 0x09,
+        0x6A,
+        0x0B
+    ])
+
+    code_section = (
+        bytes([0x05]) +
+        _leb128_u(len(func0_body)) + func0_body +
+        _leb128_u(len(func1_body)) + func1_body +
+        _leb128_u(len(func2_body)) + func2_body +
+        _leb128_u(len(func3_body)) + func3_body +
+        _leb128_u(len(func4_body)) + func4_body
+    )
+
+    wasm = _encode_header()
+    wasm += _encode_section(1, type_section)
+    wasm += _encode_section(3, func_section)
+    wasm += _encode_section(7, export_section)
+    wasm += _encode_section(10, code_section)
+
+    return {
+        'name': 'arithmetic_variants',
+        'description': 'Multiple functions with same arithmetic pattern (a+b)*C-D but different constants - for clustering test',
+        'wat_source': '''(module
+  (type $0 (func (param i32 i32) (result i32)))
+  (func $calc0 (type $0)
+    local.get 0 local.get 1 i32.add i32.const 3 i32.mul i32.const 5 i32.sub)
+  (func $calc1 (type $0)
+    local.get 0 local.get 1 i32.add i32.const 7 i32.mul i32.const 11 i32.sub)
+  (func $calc2 (type $0)
+    local.get 0 local.get 1 i32.add i32.const 4 i32.mul i32.const 8 i32.sub)
+  (func $calc3 (type $0)
+    local.get 0 local.get 1 i32.mul i32.const 2 i32.add)
+  (func $calc4 (type $0)
+    local.get 0 local.get 1 i32.sub i32.const 6 i32.mul i32.const 9 i32.add)
+  (export "calc0" (func 0))
+  (export "calc1" (func 1))
+  (export "calc2" (func 2))
+  (export "calc3" (func 3))
+  (export "calc4" (func 4)))''',
+        'binary': wasm,
+        'hex': wasm.hex()
+    }
+
+
+def create_arithmetic_variants_opt() -> dict:
+    """
+    Optimized variant of arithmetic_variants - same logic, slightly reordered.
+    For cross-module similarity testing.
+    
+    (module
+      (type $0 (func (param i32 i32) (result i32)))
+      
+      ;; Same as calc0 but with local.tee optimization
+      (func $0 (type $0)
+        local.get 0
+        local.get 1
+        i32.add
+        local.tee 2
+        i32.const 3
+        i32.mul
+        i32.const 5
+        i32.sub
+      )
+      
+      ;; Same as calc1 with different register allocation
+      (func $1 (type $0)
+        (local i32)
+        local.get 0
+        local.get 1
+        i32.add
+        local.set 2
+        local.get 2
+        i32.const 7
+        i32.mul
+        i32.const 11
+        i32.sub
+      )
+      
+      ;; Same as calc3
+      (func $2 (type $0)
+        local.get 0
+        local.get 1
+        i32.mul
+        i32.const 2
+        i32.add
+      )
+      
+      (export "opt_calc0" (func $0))
+      (export "opt_calc1" (func $1))
+      (export "opt_calc2" (func $2))
+    )
+    """
+    type_section = bytes([
+        0x01,
+        0x60, 0x02, 0x7F, 0x7F, 0x01, 0x7F
+    ])
+
+    func_section = bytes([0x03, 0x00, 0x00, 0x00])
+
+    export_section = (
+        bytes([0x03]) +
+        _encode_string("opt_calc0") + bytes([0x00, 0x00]) +
+        _encode_string("opt_calc1") + bytes([0x00, 0x01]) +
+        _encode_string("opt_calc2") + bytes([0x00, 0x02])
+    )
+
+    func0_body = bytes([
+        0x01, 0x01, 0x7F,
+        0x20, 0x00,
+        0x20, 0x01,
+        0x6A,
+        0x22, 0x02,
+        0x41, 0x03,
+        0x6C,
+        0x41, 0x05,
+        0x6B,
+        0x0B
+    ])
+
+    func1_body = bytes([
+        0x01, 0x01, 0x7F,
+        0x20, 0x00,
+        0x20, 0x01,
+        0x6A,
+        0x21, 0x02,
+        0x20, 0x02,
+        0x41, 0x07,
+        0x6C,
+        0x41, 0x0B,
+        0x6B,
+        0x0B
+    ])
+
+    func2_body = bytes([
+        0x00,
+        0x20, 0x00,
+        0x20, 0x01,
+        0x6C,
+        0x41, 0x02,
+        0x6A,
+        0x0B
+    ])
+
+    code_section = (
+        bytes([0x03]) +
+        _leb128_u(len(func0_body)) + func0_body +
+        _leb128_u(len(func1_body)) + func1_body +
+        _leb128_u(len(func2_body)) + func2_body
+    )
+
+    wasm = _encode_header()
+    wasm += _encode_section(1, type_section)
+    wasm += _encode_section(3, func_section)
+    wasm += _encode_section(7, export_section)
+    wasm += _encode_section(10, code_section)
+
+    return {
+        'name': 'arithmetic_variants_opt',
+        'description': 'Optimized variant of arithmetic_variants - same logic, different register allocation (homologous pair)',
+        'wat_source': '''(module
+  (type $0 (func (param i32 i32) (result i32)))
+  (func $opt_calc0 (type $0) (local i32)
+    local.get 0 local.get 1 i32.add local.tee 2 i32.const 3 i32.mul i32.const 5 i32.sub)
+  (func $opt_calc1 (type $0) (local i32)
+    local.get 0 local.get 1 i32.add local.set 2 local.get 2 i32.const 7 i32.mul i32.const 11 i32.sub)
+  (func $opt_calc2 (type $0)
+    local.get 0 local.get 1 i32.mul i32.const 2 i32.add)
+  (export "opt_calc0" (func 0))
+  (export "opt_calc1" (func 1))
+  (export "opt_calc2" (func 2)))''',
+        'binary': wasm,
+        'hex': wasm.hex()
+    }
+
+
 def get_all_samples() -> list:
     return [
         create_simple_arithmetic(),
@@ -893,6 +1358,9 @@ def get_all_samples() -> list:
         create_fibonacci(),
         create_with_imports(),
         create_mutual_recursion(),
+        create_fibonacci_iterative(),
+        create_arithmetic_variants(),
+        create_arithmetic_variants_opt(),
     ]
 
 

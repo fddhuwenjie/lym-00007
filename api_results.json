@@ -1,0 +1,2658 @@
+{
+  "health": {
+    "endpoints": [
+      "POST /api/structure - Module structure overview",
+      "POST /api/types - Types and symbols",
+      "POST /api/disassemble - Disassemble function",
+      "POST /api/disassemble/all - Disassemble entire module",
+      "POST /api/cfg - Control flow graph",
+      "POST /api/call_graph - Function call graph",
+      "POST /api/stats - Module statistics",
+      "POST /api/fingerprints - Generate function fingerprints for module",
+      "POST /api/fingerprint?func=N - Generate fingerprint for single function",
+      "POST /api/cross_similarity - Cross-module similarity matching (send two wasm binaries)",
+      "POST /api/cluster - Cluster similar functions within module",
+      "GET /api/samples - List test samples",
+      "GET /api/samples/<name> - Get sample binary data",
+      "GET /api/samples/<name>/call_graph - Get call graph for sample",
+      "GET /api/samples/<name>/fingerprints - Get fingerprints for sample",
+      "GET /api/samples/<name>/cluster - Get cluster analysis for sample",
+      "GET /api/samples/compare?a=<name>&b=<name> - Compare two samples"
+    ],
+    "service": "WebAssembly Parser & Disassembler API",
+    "status": "ok",
+    "version": "1.1.0"
+  },
+  "fingerprints": {
+    "description": "Multiple functions with same arithmetic pattern (a+b)*C-D but different constants - for clustering test",
+    "function_count": 5,
+    "functions": {
+      "0": {
+        "constant_categories": [
+          "CONST_SMALL_POS",
+          "CONST_SMALL_POS"
+        ],
+        "constant_signature_hash": "da9ee33c6154262590555c6043b55a5ac9aae60f161d02b0023cd7c25a4272e7",
+        "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+        "function_index": 0,
+        "instruction_count": 8,
+        "is_import": false,
+        "ngram_histograms": {
+          "2_gram": {
+            "count": 7,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL": 1,
+              "CONST_I32:CONST_SMALL_POS, I32.SUB": 1,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "I32.SUB, END": 1,
+              "LOCAL_GET, I32.ADD": 1,
+              "LOCAL_GET, LOCAL_GET": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL": 0.377964,
+              "CONST_I32:CONST_SMALL_POS, I32.SUB": 0.377964,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS": 0.377964,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS": 0.377964,
+              "I32.SUB, END": 0.377964,
+              "LOCAL_GET, I32.ADD": 0.377964,
+              "LOCAL_GET, LOCAL_GET": 0.377964
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.ADD",
+                1
+              ],
+              [
+                "I32.ADD, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.MUL",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.SUB",
+                1
+              ],
+              [
+                "I32.SUB, END",
+                1
+              ]
+            ]
+          },
+          "3_gram": {
+            "count": 6,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "CONST_I32:CONST_SMALL_POS, I32.SUB, END": 1,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB": 1,
+              "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS": 1,
+              "LOCAL_GET, LOCAL_GET, I32.ADD": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 0.408248,
+              "CONST_I32:CONST_SMALL_POS, I32.SUB, END": 0.408248,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL": 0.408248,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB": 0.408248,
+              "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS": 0.408248,
+              "LOCAL_GET, LOCAL_GET, I32.ADD": 0.408248
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET, I32.ADD",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.SUB, END",
+                1
+              ]
+            ]
+          },
+          "4_gram": {
+            "count": 5,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB": 1,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB, END": 1,
+              "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL": 1,
+              "LOCAL_GET, LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB": 0.447214,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 0.447214,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB, END": 0.447214,
+              "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL": 0.447214,
+              "LOCAL_GET, LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS": 0.447214
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL",
+                1
+              ],
+              [
+                "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB, END",
+                1
+              ]
+            ]
+          }
+        },
+        "normalized_opcode_sequence": [
+          "LOCAL_GET",
+          "LOCAL_GET",
+          "I32.ADD",
+          "CONST_I32:CONST_SMALL_POS",
+          "I32.MUL",
+          "CONST_I32:CONST_SMALL_POS",
+          "I32.SUB",
+          "END"
+        ],
+        "normalized_structure_signature": {
+          "CONST_I32:CONST_SMALL_POS": 0.57735,
+          "END": 0.288675,
+          "I32.ADD": 0.288675,
+          "I32.MUL": 0.288675,
+          "I32.SUB": 0.288675,
+          "LOCAL_GET": 0.57735
+        },
+        "raw_opcode_sequence": [
+          "local.get",
+          "local.get",
+          "i32.add",
+          "i32.const",
+          "i32.mul",
+          "i32.const",
+          "i32.sub",
+          "end"
+        ],
+        "structure_signature_hash": "b891f9e2a69626266100a5fa3161423408bdf539816e578cc6464a315b138668",
+        "structure_skeleton": [
+          "END"
+        ]
+      },
+      "1": {
+        "constant_categories": [
+          "CONST_SMALL_POS",
+          "CONST_SMALL_POS"
+        ],
+        "constant_signature_hash": "da9ee33c6154262590555c6043b55a5ac9aae60f161d02b0023cd7c25a4272e7",
+        "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+        "function_index": 1,
+        "instruction_count": 8,
+        "is_import": false,
+        "ngram_histograms": {
+          "2_gram": {
+            "count": 7,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL": 1,
+              "CONST_I32:CONST_SMALL_POS, I32.SUB": 1,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "I32.SUB, END": 1,
+              "LOCAL_GET, I32.ADD": 1,
+              "LOCAL_GET, LOCAL_GET": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL": 0.377964,
+              "CONST_I32:CONST_SMALL_POS, I32.SUB": 0.377964,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS": 0.377964,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS": 0.377964,
+              "I32.SUB, END": 0.377964,
+              "LOCAL_GET, I32.ADD": 0.377964,
+              "LOCAL_GET, LOCAL_GET": 0.377964
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.ADD",
+                1
+              ],
+              [
+                "I32.ADD, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.MUL",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.SUB",
+                1
+              ],
+              [
+                "I32.SUB, END",
+                1
+              ]
+            ]
+          },
+          "3_gram": {
+            "count": 6,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "CONST_I32:CONST_SMALL_POS, I32.SUB, END": 1,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB": 1,
+              "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS": 1,
+              "LOCAL_GET, LOCAL_GET, I32.ADD": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 0.408248,
+              "CONST_I32:CONST_SMALL_POS, I32.SUB, END": 0.408248,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL": 0.408248,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB": 0.408248,
+              "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS": 0.408248,
+              "LOCAL_GET, LOCAL_GET, I32.ADD": 0.408248
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET, I32.ADD",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.SUB, END",
+                1
+              ]
+            ]
+          },
+          "4_gram": {
+            "count": 5,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB": 1,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB, END": 1,
+              "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL": 1,
+              "LOCAL_GET, LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB": 0.447214,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 0.447214,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB, END": 0.447214,
+              "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL": 0.447214,
+              "LOCAL_GET, LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS": 0.447214
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL",
+                1
+              ],
+              [
+                "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB, END",
+                1
+              ]
+            ]
+          }
+        },
+        "normalized_opcode_sequence": [
+          "LOCAL_GET",
+          "LOCAL_GET",
+          "I32.ADD",
+          "CONST_I32:CONST_SMALL_POS",
+          "I32.MUL",
+          "CONST_I32:CONST_SMALL_POS",
+          "I32.SUB",
+          "END"
+        ],
+        "normalized_structure_signature": {
+          "CONST_I32:CONST_SMALL_POS": 0.57735,
+          "END": 0.288675,
+          "I32.ADD": 0.288675,
+          "I32.MUL": 0.288675,
+          "I32.SUB": 0.288675,
+          "LOCAL_GET": 0.57735
+        },
+        "raw_opcode_sequence": [
+          "local.get",
+          "local.get",
+          "i32.add",
+          "i32.const",
+          "i32.mul",
+          "i32.const",
+          "i32.sub",
+          "end"
+        ],
+        "structure_signature_hash": "b891f9e2a69626266100a5fa3161423408bdf539816e578cc6464a315b138668",
+        "structure_skeleton": [
+          "END"
+        ]
+      },
+      "2": {
+        "constant_categories": [
+          "CONST_SMALL_POS",
+          "CONST_SMALL_POS"
+        ],
+        "constant_signature_hash": "da9ee33c6154262590555c6043b55a5ac9aae60f161d02b0023cd7c25a4272e7",
+        "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+        "function_index": 2,
+        "instruction_count": 8,
+        "is_import": false,
+        "ngram_histograms": {
+          "2_gram": {
+            "count": 7,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL": 1,
+              "CONST_I32:CONST_SMALL_POS, I32.SUB": 1,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "I32.SUB, END": 1,
+              "LOCAL_GET, I32.ADD": 1,
+              "LOCAL_GET, LOCAL_GET": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL": 0.377964,
+              "CONST_I32:CONST_SMALL_POS, I32.SUB": 0.377964,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS": 0.377964,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS": 0.377964,
+              "I32.SUB, END": 0.377964,
+              "LOCAL_GET, I32.ADD": 0.377964,
+              "LOCAL_GET, LOCAL_GET": 0.377964
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.ADD",
+                1
+              ],
+              [
+                "I32.ADD, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.MUL",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.SUB",
+                1
+              ],
+              [
+                "I32.SUB, END",
+                1
+              ]
+            ]
+          },
+          "3_gram": {
+            "count": 6,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "CONST_I32:CONST_SMALL_POS, I32.SUB, END": 1,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB": 1,
+              "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS": 1,
+              "LOCAL_GET, LOCAL_GET, I32.ADD": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 0.408248,
+              "CONST_I32:CONST_SMALL_POS, I32.SUB, END": 0.408248,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL": 0.408248,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB": 0.408248,
+              "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS": 0.408248,
+              "LOCAL_GET, LOCAL_GET, I32.ADD": 0.408248
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET, I32.ADD",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.SUB, END",
+                1
+              ]
+            ]
+          },
+          "4_gram": {
+            "count": 5,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB": 1,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB, END": 1,
+              "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL": 1,
+              "LOCAL_GET, LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB": 0.447214,
+              "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 0.447214,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB, END": 0.447214,
+              "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL": 0.447214,
+              "LOCAL_GET, LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS": 0.447214
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL",
+                1
+              ],
+              [
+                "I32.ADD, CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.SUB, END",
+                1
+              ]
+            ]
+          }
+        },
+        "normalized_opcode_sequence": [
+          "LOCAL_GET",
+          "LOCAL_GET",
+          "I32.ADD",
+          "CONST_I32:CONST_SMALL_POS",
+          "I32.MUL",
+          "CONST_I32:CONST_SMALL_POS",
+          "I32.SUB",
+          "END"
+        ],
+        "normalized_structure_signature": {
+          "CONST_I32:CONST_SMALL_POS": 0.57735,
+          "END": 0.288675,
+          "I32.ADD": 0.288675,
+          "I32.MUL": 0.288675,
+          "I32.SUB": 0.288675,
+          "LOCAL_GET": 0.57735
+        },
+        "raw_opcode_sequence": [
+          "local.get",
+          "local.get",
+          "i32.add",
+          "i32.const",
+          "i32.mul",
+          "i32.const",
+          "i32.sub",
+          "end"
+        ],
+        "structure_signature_hash": "b891f9e2a69626266100a5fa3161423408bdf539816e578cc6464a315b138668",
+        "structure_skeleton": [
+          "END"
+        ]
+      },
+      "3": {
+        "constant_categories": [
+          "CONST_SMALL_POS"
+        ],
+        "constant_signature_hash": "3afc779c77fe59c9238a5f070b9b063a471aeb6df706aa5128ae23ffb03a7256",
+        "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+        "function_index": 3,
+        "instruction_count": 6,
+        "is_import": false,
+        "ngram_histograms": {
+          "2_gram": {
+            "count": 5,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.ADD": 1,
+              "I32.ADD, END": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "LOCAL_GET, I32.MUL": 1,
+              "LOCAL_GET, LOCAL_GET": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.ADD": 0.447214,
+              "I32.ADD, END": 0.447214,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS": 0.447214,
+              "LOCAL_GET, I32.MUL": 0.447214,
+              "LOCAL_GET, LOCAL_GET": 0.447214
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.MUL",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.ADD",
+                1
+              ],
+              [
+                "I32.ADD, END",
+                1
+              ]
+            ]
+          },
+          "3_gram": {
+            "count": 4,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.ADD, END": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD": 1,
+              "LOCAL_GET, I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "LOCAL_GET, LOCAL_GET, I32.MUL": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.ADD, END": 0.5,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD": 0.5,
+              "LOCAL_GET, I32.MUL, CONST_I32:CONST_SMALL_POS": 0.5,
+              "LOCAL_GET, LOCAL_GET, I32.MUL": 0.5
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET, I32.MUL",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.ADD, END",
+                1
+              ]
+            ]
+          },
+          "4_gram": {
+            "count": 3,
+            "histogram": {
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD, END": 1,
+              "LOCAL_GET, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD": 1,
+              "LOCAL_GET, LOCAL_GET, I32.MUL, CONST_I32:CONST_SMALL_POS": 1
+            },
+            "normalized": {
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD, END": 0.57735,
+              "LOCAL_GET, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD": 0.57735,
+              "LOCAL_GET, LOCAL_GET, I32.MUL, CONST_I32:CONST_SMALL_POS": 0.57735
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET, I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD, END",
+                1
+              ]
+            ]
+          }
+        },
+        "normalized_opcode_sequence": [
+          "LOCAL_GET",
+          "LOCAL_GET",
+          "I32.MUL",
+          "CONST_I32:CONST_SMALL_POS",
+          "I32.ADD",
+          "END"
+        ],
+        "normalized_structure_signature": {
+          "CONST_I32:CONST_SMALL_POS": 0.353553,
+          "END": 0.353553,
+          "I32.ADD": 0.353553,
+          "I32.MUL": 0.353553,
+          "LOCAL_GET": 0.707107
+        },
+        "raw_opcode_sequence": [
+          "local.get",
+          "local.get",
+          "i32.mul",
+          "i32.const",
+          "i32.add",
+          "end"
+        ],
+        "structure_signature_hash": "b891f9e2a69626266100a5fa3161423408bdf539816e578cc6464a315b138668",
+        "structure_skeleton": [
+          "END"
+        ]
+      },
+      "4": {
+        "constant_categories": [
+          "CONST_SMALL_POS",
+          "CONST_SMALL_POS"
+        ],
+        "constant_signature_hash": "da9ee33c6154262590555c6043b55a5ac9aae60f161d02b0023cd7c25a4272e7",
+        "fingerprint_hash": "f3eb4dffc122606b5abad297208f72249d027a085d51f6ad9796fb0bc0e77ae3",
+        "function_index": 4,
+        "instruction_count": 8,
+        "is_import": false,
+        "ngram_histograms": {
+          "2_gram": {
+            "count": 7,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.ADD": 1,
+              "CONST_I32:CONST_SMALL_POS, I32.MUL": 1,
+              "I32.ADD, END": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "I32.SUB, CONST_I32:CONST_SMALL_POS": 1,
+              "LOCAL_GET, I32.SUB": 1,
+              "LOCAL_GET, LOCAL_GET": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.ADD": 0.377964,
+              "CONST_I32:CONST_SMALL_POS, I32.MUL": 0.377964,
+              "I32.ADD, END": 0.377964,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS": 0.377964,
+              "I32.SUB, CONST_I32:CONST_SMALL_POS": 0.377964,
+              "LOCAL_GET, I32.SUB": 0.377964,
+              "LOCAL_GET, LOCAL_GET": 0.377964
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.SUB",
+                1
+              ],
+              [
+                "I32.SUB, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.MUL",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.ADD",
+                1
+              ],
+              [
+                "I32.ADD, END",
+                1
+              ]
+            ]
+          },
+          "3_gram": {
+            "count": 6,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.ADD, END": 1,
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD": 1,
+              "I32.SUB, CONST_I32:CONST_SMALL_POS, I32.MUL": 1,
+              "LOCAL_GET, I32.SUB, CONST_I32:CONST_SMALL_POS": 1,
+              "LOCAL_GET, LOCAL_GET, I32.SUB": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.ADD, END": 0.408248,
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 0.408248,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD": 0.408248,
+              "I32.SUB, CONST_I32:CONST_SMALL_POS, I32.MUL": 0.408248,
+              "LOCAL_GET, I32.SUB, CONST_I32:CONST_SMALL_POS": 0.408248,
+              "LOCAL_GET, LOCAL_GET, I32.SUB": 0.408248
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET, I32.SUB",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.SUB, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "I32.SUB, CONST_I32:CONST_SMALL_POS, I32.MUL",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.ADD, END",
+                1
+              ]
+            ]
+          },
+          "4_gram": {
+            "count": 5,
+            "histogram": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD": 1,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD, END": 1,
+              "I32.SUB, CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 1,
+              "LOCAL_GET, I32.SUB, CONST_I32:CONST_SMALL_POS, I32.MUL": 1,
+              "LOCAL_GET, LOCAL_GET, I32.SUB, CONST_I32:CONST_SMALL_POS": 1
+            },
+            "normalized": {
+              "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD": 0.447214,
+              "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD, END": 0.447214,
+              "I32.SUB, CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS": 0.447214,
+              "LOCAL_GET, I32.SUB, CONST_I32:CONST_SMALL_POS, I32.MUL": 0.447214,
+              "LOCAL_GET, LOCAL_GET, I32.SUB, CONST_I32:CONST_SMALL_POS": 0.447214
+            },
+            "top_k": [
+              [
+                "LOCAL_GET, LOCAL_GET, I32.SUB, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "LOCAL_GET, I32.SUB, CONST_I32:CONST_SMALL_POS, I32.MUL",
+                1
+              ],
+              [
+                "I32.SUB, CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS",
+                1
+              ],
+              [
+                "CONST_I32:CONST_SMALL_POS, I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD",
+                1
+              ],
+              [
+                "I32.MUL, CONST_I32:CONST_SMALL_POS, I32.ADD, END",
+                1
+              ]
+            ]
+          }
+        },
+        "normalized_opcode_sequence": [
+          "LOCAL_GET",
+          "LOCAL_GET",
+          "I32.SUB",
+          "CONST_I32:CONST_SMALL_POS",
+          "I32.MUL",
+          "CONST_I32:CONST_SMALL_POS",
+          "I32.ADD",
+          "END"
+        ],
+        "normalized_structure_signature": {
+          "CONST_I32:CONST_SMALL_POS": 0.57735,
+          "END": 0.288675,
+          "I32.ADD": 0.288675,
+          "I32.MUL": 0.288675,
+          "I32.SUB": 0.288675,
+          "LOCAL_GET": 0.57735
+        },
+        "raw_opcode_sequence": [
+          "local.get",
+          "local.get",
+          "i32.sub",
+          "i32.const",
+          "i32.mul",
+          "i32.const",
+          "i32.add",
+          "end"
+        ],
+        "structure_signature_hash": "b891f9e2a69626266100a5fa3161423408bdf539816e578cc6464a315b138668",
+        "structure_skeleton": [
+          "END"
+        ]
+      }
+    },
+    "sample": "arithmetic_variants"
+  },
+  "cluster": {
+    "cluster_count": 1,
+    "clusters": [
+      {
+        "average_internal_similarity": 0.851309,
+        "cluster_id": 0,
+        "internal_similarities": [
+          1.0,
+          1.0,
+          0.741912,
+          0.830682,
+          1.0,
+          0.741912,
+          0.830682,
+          0.741912,
+          0.830682,
+          0.795305
+        ],
+        "max_internal_similarity": 1.0,
+        "member_info": [
+          {
+            "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+            "index": 0,
+            "instruction_count": 8,
+            "normalized_opcode_count": 8
+          },
+          {
+            "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+            "index": 1,
+            "instruction_count": 8,
+            "normalized_opcode_count": 8
+          },
+          {
+            "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+            "index": 2,
+            "instruction_count": 8,
+            "normalized_opcode_count": 8
+          },
+          {
+            "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+            "index": 3,
+            "instruction_count": 6,
+            "normalized_opcode_count": 6
+          },
+          {
+            "fingerprint_hash": "f3eb4dffc122606b5abad297208f72249d027a085d51f6ad9796fb0bc0e77ae3",
+            "index": 4,
+            "instruction_count": 8,
+            "normalized_opcode_count": 8
+          }
+        ],
+        "members": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "min_internal_similarity": 0.741912,
+        "representative": 0,
+        "representative_info": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 0,
+          "instruction_count": 8,
+          "normalized_opcode_count": 8
+        },
+        "size": 5
+      }
+    ],
+    "description": "Multiple functions with same arithmetic pattern (a+b)*C-D but different constants - for clustering test",
+    "non_singleton_count": 1,
+    "pattern_analysis": {
+      "pattern_count": 1,
+      "patterns": [
+        {
+          "avg_similarity": 0.851309,
+          "cluster_id": 0,
+          "members": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "possible_cause": "Very similar functions - likely duplicate implementations or wrapper functions",
+          "size": 5
+        }
+      ],
+      "summary": "Found 1 cluster(s) with highly similar/duplicate functions; 5/5 functions are in non-singleton clusters"
+    },
+    "sample": "arithmetic_variants",
+    "singleton_count": 0,
+    "threshold": 0.7,
+    "total_functions": 5
+  },
+  "compare_homologous1": {
+    "average_similarity": 0.466734,
+    "match_count": 1,
+    "matches": [
+      {
+        "alignment_visualization": "A: LOCAL_GET CONST_I32:CONST_SMALL_POS I32.LT_U IF LOCAL_GET ELSE LOCAL_GET\n   |         |                         |        |  |         |             \nB: LOCAL_GET CONST_I32:CONST_SMALL_POS I32.LT_U IF LOCAL_GET ELSE -        \n\nA: -                    -         CONST_I32:CONST_ONE I32.SUB CALL LOCAL_GET\n                                  |                                         \nB: CONST_I32:CONST_ZERO LOCAL_SET CONST_I32:CONST_ONE -       -    -        \n\nA: -         CONST_I32:CONST_SMALL_POS I32.SUB CALL -         -     -    -        \n             |                                                                    \nB: LOCAL_SET CONST_I32:CONST_SMALL_POS -       -    LOCAL_SET BLOCK LOOP LOCAL_GET\n\nA: -         -        -     -         -         -       -         -        \n                                                                           \nB: LOCAL_GET I32.GT_S BR_IF LOCAL_GET LOCAL_GET I32.ADD LOCAL_SET LOCAL_GET\n\nA: -         -         -         -         -                   I32.ADD -        \n                                                               |                \nB: LOCAL_SET LOCAL_GET LOCAL_SET LOCAL_GET CONST_I32:CONST_ONE I32.ADD LOCAL_SET\n\nA: -  -   -   -         END END\n                        |   |  \nB: BR END END LOCAL_GET END END\n",
+        "component_scores": {
+          "lcs_ratio": 0.305556,
+          "ngram_avg": 0.119078,
+          "opcodes_jaccard": 0.470588,
+          "signature_cosine": 0.711205,
+          "skeleton_jaccard": 0.4
+        },
+        "diff_summary": {
+          "instruction_count_a": 17,
+          "instruction_count_b": 36,
+          "sample_differences_a": [
+            {
+              "opcode": "LOCAL_GET",
+              "position": 6
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 8
+            },
+            {
+              "opcode": "CALL",
+              "position": 9
+            },
+            {
+              "opcode": "LOCAL_GET",
+              "position": 10
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 12
+            },
+            {
+              "opcode": "CALL",
+              "position": 13
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "CONST_I32:CONST_ZERO",
+              "position": 6
+            },
+            {
+              "opcode": "LOCAL_SET",
+              "position": 7
+            },
+            {
+              "opcode": "LOCAL_SET",
+              "position": 9
+            },
+            {
+              "opcode": "LOCAL_SET",
+              "position": 11
+            },
+            {
+              "opcode": "BLOCK",
+              "position": 12
+            },
+            {
+              "opcode": "LOOP",
+              "position": 13
+            },
+            {
+              "opcode": "LOCAL_GET",
+              "position": 14
+            },
+            {
+              "opcode": "LOCAL_GET",
+              "position": 15
+            },
+            {
+              "opcode": "I32.GT_S",
+              "position": 16
+            },
+            {
+              "opcode": "BR_IF",
+              "position": 17
+            }
+          ],
+          "size_difference": 19,
+          "total_differences_a": 6,
+          "total_differences_b": 25
+        },
+        "function_a": {
+          "fingerprint_hash": "a88473444f1d8e0814cea1096ea1902e52a9a686abb7c448b044513a4ce3ad34",
+          "index": 0,
+          "instruction_count": 17
+        },
+        "function_b": {
+          "fingerprint_hash": "15145389458e8f5e28e584cec488a6a22e4b18e92e35e88c4d530941aaf486d6",
+          "index": 0,
+          "instruction_count": 36
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.LT_U",
+            "IF",
+            "LOCAL_GET",
+            "ELSE",
+            "CONST_I32:CONST_ONE",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.ADD",
+            "END",
+            "END"
+          ],
+          "length": 11,
+          "similarity_ratio": 0.3055555555555556
+        },
+        "similarity_score": 0.466734
+      }
+    ],
+    "max_similarity": 0.466734,
+    "module_a_functions": [
+      {
+        "fingerprint_hash": "a88473444f1d8e0814cea1096ea1902e52a9a686abb7c448b044513a4ce3ad34",
+        "index": 0,
+        "instruction_count": 17
+      }
+    ],
+    "module_b_functions": [
+      {
+        "fingerprint_hash": "15145389458e8f5e28e584cec488a6a22e4b18e92e35e88c4d530941aaf486d6",
+        "index": 0,
+        "instruction_count": 36
+      }
+    ],
+    "sample_a": {
+      "binary_size": 61,
+      "description": "Recursive Fibonacci with if/else",
+      "name": "fibonacci"
+    },
+    "sample_b": {
+      "binary_size": 108,
+      "description": "Iterative Fibonacci (homologous to fibonacci recursive)",
+      "name": "fibonacci_iterative"
+    }
+  },
+  "compare_homologous2": {
+    "average_similarity": 0.801626,
+    "match_count": 15,
+    "matches": [
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.MUL CONST_I32:CONST_SMALL_POS I32.ADD END\n   |         |         |       |                         |       |  \nB: LOCAL_GET LOCAL_GET I32.MUL CONST_I32:CONST_SMALL_POS I32.ADD END\n",
+        "component_scores": {
+          "lcs_ratio": 1.0,
+          "ngram_avg": 1.0,
+          "opcodes_jaccard": 1.0,
+          "signature_cosine": 1.0,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 6,
+          "instruction_count_b": 6,
+          "sample_differences_a": [],
+          "sample_differences_b": [],
+          "size_difference": 0,
+          "total_differences_a": 0,
+          "total_differences_b": 0
+        },
+        "function_a": {
+          "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+          "index": 3,
+          "instruction_count": 6
+        },
+        "function_b": {
+          "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+          "index": 2,
+          "instruction_count": 6
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.ADD",
+            "END"
+          ],
+          "length": 6,
+          "similarity_ratio": 1.0
+        },
+        "similarity_score": 1.0
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.ADD -         CONST_I32:CONST_SMALL_POS I32.MUL\n   |         |         |                 |                         |      \nB: LOCAL_GET LOCAL_GET I32.ADD LOCAL_TEE CONST_I32:CONST_SMALL_POS I32.MUL\n\nA: CONST_I32:CONST_SMALL_POS I32.SUB END\n   |                         |       |  \nB: CONST_I32:CONST_SMALL_POS I32.SUB END\n",
+        "component_scores": {
+          "lcs_ratio": 0.888889,
+          "ngram_avg": 0.444444,
+          "opcodes_jaccard": 0.857143,
+          "signature_cosine": 0.960769,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 9,
+          "sample_differences_a": [],
+          "sample_differences_b": [
+            {
+              "opcode": "LOCAL_TEE",
+              "position": 3
+            }
+          ],
+          "size_difference": 1,
+          "total_differences_a": 0,
+          "total_differences_b": 1
+        },
+        "function_a": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 0,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "23ab5c05ad5e65081e48130a5db2c4fa16785cfc67587a89be97c9266fd8292e",
+          "index": 0,
+          "instruction_count": 9
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.ADD",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.SUB",
+            "END"
+          ],
+          "length": 8,
+          "similarity_ratio": 0.8888888888888888
+        },
+        "similarity_score": 0.857698
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.ADD -         CONST_I32:CONST_SMALL_POS I32.MUL\n   |         |         |                 |                         |      \nB: LOCAL_GET LOCAL_GET I32.ADD LOCAL_TEE CONST_I32:CONST_SMALL_POS I32.MUL\n\nA: CONST_I32:CONST_SMALL_POS I32.SUB END\n   |                         |       |  \nB: CONST_I32:CONST_SMALL_POS I32.SUB END\n",
+        "component_scores": {
+          "lcs_ratio": 0.888889,
+          "ngram_avg": 0.444444,
+          "opcodes_jaccard": 0.857143,
+          "signature_cosine": 0.960769,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 9,
+          "sample_differences_a": [],
+          "sample_differences_b": [
+            {
+              "opcode": "LOCAL_TEE",
+              "position": 3
+            }
+          ],
+          "size_difference": 1,
+          "total_differences_a": 0,
+          "total_differences_b": 1
+        },
+        "function_a": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 1,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "23ab5c05ad5e65081e48130a5db2c4fa16785cfc67587a89be97c9266fd8292e",
+          "index": 0,
+          "instruction_count": 9
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.ADD",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.SUB",
+            "END"
+          ],
+          "length": 8,
+          "similarity_ratio": 0.8888888888888888
+        },
+        "similarity_score": 0.857698
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.ADD -         CONST_I32:CONST_SMALL_POS I32.MUL\n   |         |         |                 |                         |      \nB: LOCAL_GET LOCAL_GET I32.ADD LOCAL_TEE CONST_I32:CONST_SMALL_POS I32.MUL\n\nA: CONST_I32:CONST_SMALL_POS I32.SUB END\n   |                         |       |  \nB: CONST_I32:CONST_SMALL_POS I32.SUB END\n",
+        "component_scores": {
+          "lcs_ratio": 0.888889,
+          "ngram_avg": 0.444444,
+          "opcodes_jaccard": 0.857143,
+          "signature_cosine": 0.960769,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 9,
+          "sample_differences_a": [],
+          "sample_differences_b": [
+            {
+              "opcode": "LOCAL_TEE",
+              "position": 3
+            }
+          ],
+          "size_difference": 1,
+          "total_differences_a": 0,
+          "total_differences_b": 1
+        },
+        "function_a": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 2,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "23ab5c05ad5e65081e48130a5db2c4fa16785cfc67587a89be97c9266fd8292e",
+          "index": 0,
+          "instruction_count": 9
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.ADD",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.SUB",
+            "END"
+          ],
+          "length": 8,
+          "similarity_ratio": 0.8888888888888888
+        },
+        "similarity_score": 0.857698
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.ADD -         -         CONST_I32:CONST_SMALL_POS\n   |         |         |                           |                        \nB: LOCAL_GET LOCAL_GET I32.ADD LOCAL_SET LOCAL_GET CONST_I32:CONST_SMALL_POS\n\nA: I32.MUL CONST_I32:CONST_SMALL_POS I32.SUB END\n   |       |                         |       |  \nB: I32.MUL CONST_I32:CONST_SMALL_POS I32.SUB END\n",
+        "component_scores": {
+          "lcs_ratio": 0.8,
+          "ngram_avg": 0.4,
+          "opcodes_jaccard": 0.857143,
+          "signature_cosine": 0.952579,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 10,
+          "sample_differences_a": [],
+          "sample_differences_b": [
+            {
+              "opcode": "LOCAL_SET",
+              "position": 3
+            },
+            {
+              "opcode": "LOCAL_GET",
+              "position": 4
+            }
+          ],
+          "size_difference": 2,
+          "total_differences_a": 0,
+          "total_differences_b": 2
+        },
+        "function_a": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 0,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "cd36a697eae4b9748afaa726b7e5354a336b39df3180849d13705f86bc0aa455",
+          "index": 1,
+          "instruction_count": 10
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.ADD",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.SUB",
+            "END"
+          ],
+          "length": 8,
+          "similarity_ratio": 0.8
+        },
+        "similarity_score": 0.834831
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.ADD -         -         CONST_I32:CONST_SMALL_POS\n   |         |         |                           |                        \nB: LOCAL_GET LOCAL_GET I32.ADD LOCAL_SET LOCAL_GET CONST_I32:CONST_SMALL_POS\n\nA: I32.MUL CONST_I32:CONST_SMALL_POS I32.SUB END\n   |       |                         |       |  \nB: I32.MUL CONST_I32:CONST_SMALL_POS I32.SUB END\n",
+        "component_scores": {
+          "lcs_ratio": 0.8,
+          "ngram_avg": 0.4,
+          "opcodes_jaccard": 0.857143,
+          "signature_cosine": 0.952579,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 10,
+          "sample_differences_a": [],
+          "sample_differences_b": [
+            {
+              "opcode": "LOCAL_SET",
+              "position": 3
+            },
+            {
+              "opcode": "LOCAL_GET",
+              "position": 4
+            }
+          ],
+          "size_difference": 2,
+          "total_differences_a": 0,
+          "total_differences_b": 2
+        },
+        "function_a": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 1,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "cd36a697eae4b9748afaa726b7e5354a336b39df3180849d13705f86bc0aa455",
+          "index": 1,
+          "instruction_count": 10
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.ADD",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.SUB",
+            "END"
+          ],
+          "length": 8,
+          "similarity_ratio": 0.8
+        },
+        "similarity_score": 0.834831
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.ADD -         -         CONST_I32:CONST_SMALL_POS\n   |         |         |                           |                        \nB: LOCAL_GET LOCAL_GET I32.ADD LOCAL_SET LOCAL_GET CONST_I32:CONST_SMALL_POS\n\nA: I32.MUL CONST_I32:CONST_SMALL_POS I32.SUB END\n   |       |                         |       |  \nB: I32.MUL CONST_I32:CONST_SMALL_POS I32.SUB END\n",
+        "component_scores": {
+          "lcs_ratio": 0.8,
+          "ngram_avg": 0.4,
+          "opcodes_jaccard": 0.857143,
+          "signature_cosine": 0.952579,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 10,
+          "sample_differences_a": [],
+          "sample_differences_b": [
+            {
+              "opcode": "LOCAL_SET",
+              "position": 3
+            },
+            {
+              "opcode": "LOCAL_GET",
+              "position": 4
+            }
+          ],
+          "size_difference": 2,
+          "total_differences_a": 0,
+          "total_differences_b": 2
+        },
+        "function_a": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 2,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "cd36a697eae4b9748afaa726b7e5354a336b39df3180849d13705f86bc0aa455",
+          "index": 1,
+          "instruction_count": 10
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.ADD",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.SUB",
+            "END"
+          ],
+          "length": 8,
+          "similarity_ratio": 0.8
+        },
+        "similarity_score": 0.834831
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.SUB CONST_I32:CONST_SMALL_POS I32.MUL\n   |         |                                           |      \nB: LOCAL_GET LOCAL_GET -       -                         I32.MUL\n\nA: CONST_I32:CONST_SMALL_POS I32.ADD END\n   |                         |       |  \nB: CONST_I32:CONST_SMALL_POS I32.ADD END\n",
+        "component_scores": {
+          "lcs_ratio": 0.75,
+          "ngram_avg": 0.297619,
+          "opcodes_jaccard": 0.833333,
+          "signature_cosine": 0.918559,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 6,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.SUB",
+              "position": 2
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 3
+            }
+          ],
+          "sample_differences_b": [],
+          "size_difference": 2,
+          "total_differences_a": 2,
+          "total_differences_b": 0
+        },
+        "function_a": {
+          "fingerprint_hash": "f3eb4dffc122606b5abad297208f72249d027a085d51f6ad9796fb0bc0e77ae3",
+          "index": 4,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+          "index": 2,
+          "instruction_count": 6
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.ADD",
+            "END"
+          ],
+          "length": 6,
+          "similarity_ratio": 0.75
+        },
+        "similarity_score": 0.795305
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.SUB -       -         CONST_I32:CONST_SMALL_POS I32.MUL\n   |         |                                   |                         |      \nB: LOCAL_GET LOCAL_GET -       I32.ADD LOCAL_TEE CONST_I32:CONST_SMALL_POS I32.MUL\n\nA: CONST_I32:CONST_SMALL_POS I32.ADD -       END\n   |                                         |  \nB: CONST_I32:CONST_SMALL_POS -       I32.SUB END\n",
+        "component_scores": {
+          "lcs_ratio": 0.666667,
+          "ngram_avg": 0.111111,
+          "opcodes_jaccard": 0.857143,
+          "signature_cosine": 0.960769,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 9,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.SUB",
+              "position": 2
+            },
+            {
+              "opcode": "I32.ADD",
+              "position": 6
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "I32.ADD",
+              "position": 2
+            },
+            {
+              "opcode": "LOCAL_TEE",
+              "position": 3
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 7
+            }
+          ],
+          "size_difference": 1,
+          "total_differences_a": 2,
+          "total_differences_b": 3
+        },
+        "function_a": {
+          "fingerprint_hash": "f3eb4dffc122606b5abad297208f72249d027a085d51f6ad9796fb0bc0e77ae3",
+          "index": 4,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "23ab5c05ad5e65081e48130a5db2c4fa16785cfc67587a89be97c9266fd8292e",
+          "index": 0,
+          "instruction_count": 9
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "END"
+          ],
+          "length": 6,
+          "similarity_ratio": 0.6666666666666666
+        },
+        "similarity_score": 0.774364
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.SUB -       -         -        \n   |         |                                            \nB: LOCAL_GET LOCAL_GET -       I32.ADD LOCAL_SET LOCAL_GET\n\nA: CONST_I32:CONST_SMALL_POS I32.MUL CONST_I32:CONST_SMALL_POS I32.ADD -       END\n   |                         |       |                                         |  \nB: CONST_I32:CONST_SMALL_POS I32.MUL CONST_I32:CONST_SMALL_POS -       I32.SUB END\n",
+        "component_scores": {
+          "lcs_ratio": 0.6,
+          "ngram_avg": 0.102564,
+          "opcodes_jaccard": 0.857143,
+          "signature_cosine": 0.952579,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 10,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.SUB",
+              "position": 2
+            },
+            {
+              "opcode": "I32.ADD",
+              "position": 6
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "I32.ADD",
+              "position": 2
+            },
+            {
+              "opcode": "LOCAL_SET",
+              "position": 3
+            },
+            {
+              "opcode": "LOCAL_GET",
+              "position": 4
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 8
+            }
+          ],
+          "size_difference": 2,
+          "total_differences_a": 2,
+          "total_differences_b": 4
+        },
+        "function_a": {
+          "fingerprint_hash": "f3eb4dffc122606b5abad297208f72249d027a085d51f6ad9796fb0bc0e77ae3",
+          "index": 4,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "cd36a697eae4b9748afaa726b7e5354a336b39df3180849d13705f86bc0aa455",
+          "index": 1,
+          "instruction_count": 10
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "END"
+          ],
+          "length": 6,
+          "similarity_ratio": 0.6
+        },
+        "similarity_score": 0.760216
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.ADD CONST_I32:CONST_SMALL_POS I32.MUL\n   |         |                                           |      \nB: LOCAL_GET LOCAL_GET -       -                         I32.MUL\n\nA: CONST_I32:CONST_SMALL_POS I32.SUB -       END\n   |                                         |  \nB: CONST_I32:CONST_SMALL_POS -       I32.ADD END\n",
+        "component_scores": {
+          "lcs_ratio": 0.625,
+          "ngram_avg": 0.066667,
+          "opcodes_jaccard": 0.833333,
+          "signature_cosine": 0.918559,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 6,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.ADD",
+              "position": 2
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 3
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 6
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "I32.ADD",
+              "position": 4
+            }
+          ],
+          "size_difference": 2,
+          "total_differences_a": 3,
+          "total_differences_b": 1
+        },
+        "function_a": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 0,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+          "index": 2,
+          "instruction_count": 6
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "END"
+          ],
+          "length": 5,
+          "similarity_ratio": 0.625
+        },
+        "similarity_score": 0.741912
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.ADD CONST_I32:CONST_SMALL_POS I32.MUL\n   |         |                                           |      \nB: LOCAL_GET LOCAL_GET -       -                         I32.MUL\n\nA: CONST_I32:CONST_SMALL_POS I32.SUB -       END\n   |                                         |  \nB: CONST_I32:CONST_SMALL_POS -       I32.ADD END\n",
+        "component_scores": {
+          "lcs_ratio": 0.625,
+          "ngram_avg": 0.066667,
+          "opcodes_jaccard": 0.833333,
+          "signature_cosine": 0.918559,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 6,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.ADD",
+              "position": 2
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 3
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 6
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "I32.ADD",
+              "position": 4
+            }
+          ],
+          "size_difference": 2,
+          "total_differences_a": 3,
+          "total_differences_b": 1
+        },
+        "function_a": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 1,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+          "index": 2,
+          "instruction_count": 6
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "END"
+          ],
+          "length": 5,
+          "similarity_ratio": 0.625
+        },
+        "similarity_score": 0.741912
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.ADD CONST_I32:CONST_SMALL_POS I32.MUL\n   |         |                                           |      \nB: LOCAL_GET LOCAL_GET -       -                         I32.MUL\n\nA: CONST_I32:CONST_SMALL_POS I32.SUB -       END\n   |                                         |  \nB: CONST_I32:CONST_SMALL_POS -       I32.ADD END\n",
+        "component_scores": {
+          "lcs_ratio": 0.625,
+          "ngram_avg": 0.066667,
+          "opcodes_jaccard": 0.833333,
+          "signature_cosine": 0.918559,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 6,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.ADD",
+              "position": 2
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 3
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 6
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "I32.ADD",
+              "position": 4
+            }
+          ],
+          "size_difference": 2,
+          "total_differences_a": 3,
+          "total_differences_b": 1
+        },
+        "function_a": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 2,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+          "index": 2,
+          "instruction_count": 6
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "END"
+          ],
+          "length": 5,
+          "similarity_ratio": 0.625
+        },
+        "similarity_score": 0.741912
+      },
+      {
+        "alignment_visualization": "A: -         LOCAL_GET -       -         LOCAL_GET -                        \n             |                           |                                  \nB: LOCAL_GET LOCAL_GET I32.ADD LOCAL_SET LOCAL_GET CONST_I32:CONST_SMALL_POS\n\nA: I32.MUL CONST_I32:CONST_SMALL_POS I32.ADD -       END\n   |       |                                         |  \nB: I32.MUL CONST_I32:CONST_SMALL_POS -       I32.SUB END\n",
+        "component_scores": {
+          "lcs_ratio": 0.5,
+          "ngram_avg": 0.055556,
+          "opcodes_jaccard": 0.714286,
+          "signature_cosine": 0.916667,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 6,
+          "instruction_count_b": 10,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.ADD",
+              "position": 4
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "LOCAL_GET",
+              "position": 0
+            },
+            {
+              "opcode": "I32.ADD",
+              "position": 2
+            },
+            {
+              "opcode": "LOCAL_SET",
+              "position": 3
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 5
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 8
+            }
+          ],
+          "size_difference": 4,
+          "total_differences_a": 1,
+          "total_differences_b": 5
+        },
+        "function_a": {
+          "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+          "index": 3,
+          "instruction_count": 6
+        },
+        "function_b": {
+          "fingerprint_hash": "cd36a697eae4b9748afaa726b7e5354a336b39df3180849d13705f86bc0aa455",
+          "index": 1,
+          "instruction_count": 10
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "END"
+          ],
+          "length": 5,
+          "similarity_ratio": 0.5
+        },
+        "similarity_score": 0.697024
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET -       -         -                         I32.MUL\n   |         |                                                     |      \nB: LOCAL_GET LOCAL_GET I32.ADD LOCAL_TEE CONST_I32:CONST_SMALL_POS I32.MUL\n\nA: CONST_I32:CONST_SMALL_POS I32.ADD -       END\n   |                                         |  \nB: CONST_I32:CONST_SMALL_POS -       I32.SUB END\n",
+        "component_scores": {
+          "lcs_ratio": 0.555556,
+          "ngram_avg": 0.060606,
+          "opcodes_jaccard": 0.714286,
+          "signature_cosine": 0.882523,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 6,
+          "instruction_count_b": 9,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.ADD",
+              "position": 4
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "I32.ADD",
+              "position": 2
+            },
+            {
+              "opcode": "LOCAL_TEE",
+              "position": 3
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 4
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 7
+            }
+          ],
+          "size_difference": 3,
+          "total_differences_a": 1,
+          "total_differences_b": 4
+        },
+        "function_a": {
+          "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+          "index": 3,
+          "instruction_count": 6
+        },
+        "function_b": {
+          "fingerprint_hash": "23ab5c05ad5e65081e48130a5db2c4fa16785cfc67587a89be97c9266fd8292e",
+          "index": 0,
+          "instruction_count": 9
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "I32.MUL",
+            "CONST_I32:CONST_SMALL_POS",
+            "END"
+          ],
+          "length": 5,
+          "similarity_ratio": 0.5555555555555556
+        },
+        "similarity_score": 0.694164
+      }
+    ],
+    "max_similarity": 1.0,
+    "module_a_functions": [
+      {
+        "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+        "index": 0,
+        "instruction_count": 8
+      },
+      {
+        "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+        "index": 1,
+        "instruction_count": 8
+      },
+      {
+        "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+        "index": 2,
+        "instruction_count": 8
+      },
+      {
+        "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+        "index": 3,
+        "instruction_count": 6
+      },
+      {
+        "fingerprint_hash": "f3eb4dffc122606b5abad297208f72249d027a085d51f6ad9796fb0bc0e77ae3",
+        "index": 4,
+        "instruction_count": 8
+      }
+    ],
+    "module_b_functions": [
+      {
+        "fingerprint_hash": "23ab5c05ad5e65081e48130a5db2c4fa16785cfc67587a89be97c9266fd8292e",
+        "index": 0,
+        "instruction_count": 9
+      },
+      {
+        "fingerprint_hash": "cd36a697eae4b9748afaa726b7e5354a336b39df3180849d13705f86bc0aa455",
+        "index": 1,
+        "instruction_count": 10
+      },
+      {
+        "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+        "index": 2,
+        "instruction_count": 6
+      }
+    ],
+    "sample_a": {
+      "binary_size": 138,
+      "description": "Multiple functions with same arithmetic pattern (a+b)*C-D but different constants - for clustering test",
+      "name": "arithmetic_variants"
+    },
+    "sample_b": {
+      "binary_size": 114,
+      "description": "Optimized variant of arithmetic_variants - same logic, different register allocation (homologous pair)",
+      "name": "arithmetic_variants_opt"
+    }
+  },
+  "compare_unrelated1": {
+    "average_similarity": 0.457401,
+    "match_count": 1,
+    "matches": [
+      {
+        "alignment_visualization": "A: LOCAL_GET CONST_I32:CONST_SMALL_POS I32.LT_U IF LOCAL_GET ELSE LOCAL_GET\n                                                                  |        \nB: -         -                         -        -  -         -    LOCAL_GET\n\nA: CONST_I32:CONST_ONE I32.SUB CALL LOCAL_GET -       -                        \n                                    |                                          \nB: -                   -       -    LOCAL_GET I32.ADD CONST_I32:CONST_SMALL_POS\n\nA: -       CONST_I32:CONST_SMALL_POS I32.SUB CALL I32.ADD END END\n           |                         |                        |  \nB: I32.MUL CONST_I32:CONST_SMALL_POS I32.SUB -    -       -   END\n",
+        "component_scores": {
+          "lcs_ratio": 0.294118,
+          "ngram_avg": 0.016667,
+          "opcodes_jaccard": 0.454545,
+          "signature_cosine": 0.806784,
+          "skeleton_jaccard": 0.25
+        },
+        "diff_summary": {
+          "instruction_count_a": 17,
+          "instruction_count_b": 8,
+          "sample_differences_a": [
+            {
+              "opcode": "LOCAL_GET",
+              "position": 0
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 1
+            },
+            {
+              "opcode": "I32.LT_U",
+              "position": 2
+            },
+            {
+              "opcode": "IF",
+              "position": 3
+            },
+            {
+              "opcode": "LOCAL_GET",
+              "position": 4
+            },
+            {
+              "opcode": "ELSE",
+              "position": 5
+            },
+            {
+              "opcode": "CONST_I32:CONST_ONE",
+              "position": 7
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 8
+            },
+            {
+              "opcode": "CALL",
+              "position": 9
+            },
+            {
+              "opcode": "CALL",
+              "position": 13
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "I32.ADD",
+              "position": 2
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 3
+            },
+            {
+              "opcode": "I32.MUL",
+              "position": 4
+            }
+          ],
+          "size_difference": 9,
+          "total_differences_a": 12,
+          "total_differences_b": 3
+        },
+        "function_a": {
+          "fingerprint_hash": "a88473444f1d8e0814cea1096ea1902e52a9a686abb7c448b044513a4ce3ad34",
+          "index": 0,
+          "instruction_count": 17
+        },
+        "function_b": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 0,
+          "instruction_count": 8
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "CONST_I32:CONST_SMALL_POS",
+            "I32.SUB",
+            "END"
+          ],
+          "length": 5,
+          "similarity_ratio": 0.29411764705882354
+        },
+        "similarity_score": 0.457401
+      }
+    ],
+    "max_similarity": 0.457401,
+    "module_a_functions": [
+      {
+        "fingerprint_hash": "a88473444f1d8e0814cea1096ea1902e52a9a686abb7c448b044513a4ce3ad34",
+        "index": 0,
+        "instruction_count": 17
+      }
+    ],
+    "module_b_functions": [
+      {
+        "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+        "index": 0,
+        "instruction_count": 8
+      }
+    ],
+    "sample_a": {
+      "binary_size": 61,
+      "description": "Recursive Fibonacci with if/else",
+      "name": "fibonacci"
+    },
+    "sample_b": {
+      "binary_size": 55,
+      "description": "Simple arithmetic: (a + b) * 2 - 10",
+      "name": "simple_arithmetic"
+    }
+  },
+  "compare_unrelated2": {
+    "average_similarity": 0.49043,
+    "match_count": 5,
+    "matches": [
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.MUL CONST_I32:CONST_SMALL_POS I32.ADD -         END\n   |         |                                                             |  \nB: LOCAL_GET LOCAL_GET -       -                         -       I32.STORE END\n",
+        "component_scores": {
+          "lcs_ratio": 0.5,
+          "ngram_avg": 0.047619,
+          "opcodes_jaccard": 0.333333,
+          "signature_cosine": 0.721688,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 6,
+          "instruction_count_b": 4,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.MUL",
+              "position": 2
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 3
+            },
+            {
+              "opcode": "I32.ADD",
+              "position": 4
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "I32.STORE",
+              "position": 2
+            }
+          ],
+          "size_difference": 2,
+          "total_differences_a": 3,
+          "total_differences_b": 1
+        },
+        "function_a": {
+          "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+          "index": 3,
+          "instruction_count": 6
+        },
+        "function_b": {
+          "fingerprint_hash": "ddf6ad1219e28b8d28fa290ea5bccc7790d870c206b7caaec86d470684a1c87e",
+          "index": 0,
+          "instruction_count": 4
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "END"
+          ],
+          "length": 3,
+          "similarity_ratio": 0.5
+        },
+        "similarity_score": 0.5514
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.ADD CONST_I32:CONST_SMALL_POS I32.MUL\n   |         |                                                  \nB: LOCAL_GET LOCAL_GET -       -                         -      \n\nA: CONST_I32:CONST_SMALL_POS I32.SUB -         END\n                                               |  \nB: -                         -       I32.STORE END\n",
+        "component_scores": {
+          "lcs_ratio": 0.375,
+          "ngram_avg": 0.037037,
+          "opcodes_jaccard": 0.285714,
+          "signature_cosine": 0.589256,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 4,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.ADD",
+              "position": 2
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 3
+            },
+            {
+              "opcode": "I32.MUL",
+              "position": 4
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 5
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 6
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "I32.STORE",
+              "position": 2
+            }
+          ],
+          "size_difference": 4,
+          "total_differences_a": 5,
+          "total_differences_b": 1
+        },
+        "function_a": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 0,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "ddf6ad1219e28b8d28fa290ea5bccc7790d870c206b7caaec86d470684a1c87e",
+          "index": 0,
+          "instruction_count": 4
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "END"
+          ],
+          "length": 3,
+          "similarity_ratio": 0.375
+        },
+        "similarity_score": 0.475188
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.ADD CONST_I32:CONST_SMALL_POS I32.MUL\n   |         |                                                  \nB: LOCAL_GET LOCAL_GET -       -                         -      \n\nA: CONST_I32:CONST_SMALL_POS I32.SUB -         END\n                                               |  \nB: -                         -       I32.STORE END\n",
+        "component_scores": {
+          "lcs_ratio": 0.375,
+          "ngram_avg": 0.037037,
+          "opcodes_jaccard": 0.285714,
+          "signature_cosine": 0.589256,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 4,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.ADD",
+              "position": 2
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 3
+            },
+            {
+              "opcode": "I32.MUL",
+              "position": 4
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 5
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 6
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "I32.STORE",
+              "position": 2
+            }
+          ],
+          "size_difference": 4,
+          "total_differences_a": 5,
+          "total_differences_b": 1
+        },
+        "function_a": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 1,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "ddf6ad1219e28b8d28fa290ea5bccc7790d870c206b7caaec86d470684a1c87e",
+          "index": 0,
+          "instruction_count": 4
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "END"
+          ],
+          "length": 3,
+          "similarity_ratio": 0.375
+        },
+        "similarity_score": 0.475188
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.ADD CONST_I32:CONST_SMALL_POS I32.MUL\n   |         |                                                  \nB: LOCAL_GET LOCAL_GET -       -                         -      \n\nA: CONST_I32:CONST_SMALL_POS I32.SUB -         END\n                                               |  \nB: -                         -       I32.STORE END\n",
+        "component_scores": {
+          "lcs_ratio": 0.375,
+          "ngram_avg": 0.037037,
+          "opcodes_jaccard": 0.285714,
+          "signature_cosine": 0.589256,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 4,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.ADD",
+              "position": 2
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 3
+            },
+            {
+              "opcode": "I32.MUL",
+              "position": 4
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 5
+            },
+            {
+              "opcode": "I32.SUB",
+              "position": 6
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "I32.STORE",
+              "position": 2
+            }
+          ],
+          "size_difference": 4,
+          "total_differences_a": 5,
+          "total_differences_b": 1
+        },
+        "function_a": {
+          "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+          "index": 2,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "ddf6ad1219e28b8d28fa290ea5bccc7790d870c206b7caaec86d470684a1c87e",
+          "index": 0,
+          "instruction_count": 4
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "END"
+          ],
+          "length": 3,
+          "similarity_ratio": 0.375
+        },
+        "similarity_score": 0.475188
+      },
+      {
+        "alignment_visualization": "A: LOCAL_GET LOCAL_GET I32.SUB CONST_I32:CONST_SMALL_POS I32.MUL\n   |         |                                                  \nB: LOCAL_GET LOCAL_GET -       -                         -      \n\nA: CONST_I32:CONST_SMALL_POS I32.ADD -         END\n                                               |  \nB: -                         -       I32.STORE END\n",
+        "component_scores": {
+          "lcs_ratio": 0.375,
+          "ngram_avg": 0.037037,
+          "opcodes_jaccard": 0.285714,
+          "signature_cosine": 0.589256,
+          "skeleton_jaccard": 1.0
+        },
+        "diff_summary": {
+          "instruction_count_a": 8,
+          "instruction_count_b": 4,
+          "sample_differences_a": [
+            {
+              "opcode": "I32.SUB",
+              "position": 2
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 3
+            },
+            {
+              "opcode": "I32.MUL",
+              "position": 4
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 5
+            },
+            {
+              "opcode": "I32.ADD",
+              "position": 6
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "I32.STORE",
+              "position": 2
+            }
+          ],
+          "size_difference": 4,
+          "total_differences_a": 5,
+          "total_differences_b": 1
+        },
+        "function_a": {
+          "fingerprint_hash": "f3eb4dffc122606b5abad297208f72249d027a085d51f6ad9796fb0bc0e77ae3",
+          "index": 4,
+          "instruction_count": 8
+        },
+        "function_b": {
+          "fingerprint_hash": "ddf6ad1219e28b8d28fa290ea5bccc7790d870c206b7caaec86d470684a1c87e",
+          "index": 0,
+          "instruction_count": 4
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "LOCAL_GET",
+            "END"
+          ],
+          "length": 3,
+          "similarity_ratio": 0.375
+        },
+        "similarity_score": 0.475188
+      }
+    ],
+    "max_similarity": 0.5514,
+    "module_a_functions": [
+      {
+        "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+        "index": 0,
+        "instruction_count": 8
+      },
+      {
+        "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+        "index": 1,
+        "instruction_count": 8
+      },
+      {
+        "fingerprint_hash": "12d031facdf3b13b74b73f740dd7142ebcccf2c7d7cb7fc69380c3a1a83d5ac6",
+        "index": 2,
+        "instruction_count": 8
+      },
+      {
+        "fingerprint_hash": "56afb312349ebcafbd340b220314d43193e379351c6bd94e4044a205535703a4",
+        "index": 3,
+        "instruction_count": 6
+      },
+      {
+        "fingerprint_hash": "f3eb4dffc122606b5abad297208f72249d027a085d51f6ad9796fb0bc0e77ae3",
+        "index": 4,
+        "instruction_count": 8
+      }
+    ],
+    "module_b_functions": [
+      {
+        "fingerprint_hash": "ddf6ad1219e28b8d28fa290ea5bccc7790d870c206b7caaec86d470684a1c87e",
+        "index": 0,
+        "instruction_count": 4
+      },
+      {
+        "fingerprint_hash": "35b6b5ea596af9bf1ecfc6c97476f455cabae08422ef9a81c080c75b0493c0d1",
+        "index": 1,
+        "instruction_count": 3
+      }
+    ],
+    "sample_a": {
+      "binary_size": 138,
+      "description": "Multiple functions with same arithmetic pattern (a+b)*C-D but different constants - for clustering test",
+      "name": "arithmetic_variants"
+    },
+    "sample_b": {
+      "binary_size": 82,
+      "description": "Memory read/write operations with initial data",
+      "name": "memory_rw"
+    }
+  },
+  "compare_unrelated3": {
+    "average_similarity": 0.468245,
+    "match_count": 1,
+    "matches": [
+      {
+        "alignment_visualization": "A: LOCAL_GET CONST_I32:CONST_SMALL_POS I32.LT_U IF LOCAL_GET ELSE\n                                                   |             \nB: -         -                         -        -  LOCAL_GET -   \n\nA: CONST_I32:CONST_ZERO LOCAL_SET CONST_I32:CONST_ONE LOCAL_SET\n   |                                                           \nB: CONST_I32:CONST_ZERO -         -                   -        \n\nA: CONST_I32:CONST_SMALL_POS LOCAL_SET BLOCK LOOP LOCAL_GET LOCAL_GET I32.GT_S\n                                                                      |       \nB: -                         -         -     -    -         -         I32.GT_S\n\nA: BR_IF LOCAL_GET LOCAL_GET I32.ADD LOCAL_SET LOCAL_GET LOCAL_SET LOCAL_GET\n                                                                            \nB: -     -         -         -       -         -         -         -        \n\nA: LOCAL_SET -  LOCAL_GET CONST_I32:CONST_ONE I32.ADD LOCAL_SET BR END END -   \n                |         |                   |                                \nB: -         IF LOCAL_GET CONST_I32:CONST_ONE I32.ADD -         -  -   -   ELSE\n\nA: LOCAL_GET -       END END\n   |                 |   |  \nB: LOCAL_GET I32.NEG END END\n",
+        "component_scores": {
+          "lcs_ratio": 0.25,
+          "ngram_avg": 0.045167,
+          "opcodes_jaccard": 0.5,
+          "signature_cosine": 0.7542,
+          "skeleton_jaccard": 0.4
+        },
+        "diff_summary": {
+          "instruction_count_a": 36,
+          "instruction_count_b": 12,
+          "sample_differences_a": [
+            {
+              "opcode": "LOCAL_GET",
+              "position": 0
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 1
+            },
+            {
+              "opcode": "I32.LT_U",
+              "position": 2
+            },
+            {
+              "opcode": "IF",
+              "position": 3
+            },
+            {
+              "opcode": "ELSE",
+              "position": 5
+            },
+            {
+              "opcode": "LOCAL_SET",
+              "position": 7
+            },
+            {
+              "opcode": "CONST_I32:CONST_ONE",
+              "position": 8
+            },
+            {
+              "opcode": "LOCAL_SET",
+              "position": 9
+            },
+            {
+              "opcode": "CONST_I32:CONST_SMALL_POS",
+              "position": 10
+            },
+            {
+              "opcode": "LOCAL_SET",
+              "position": 11
+            }
+          ],
+          "sample_differences_b": [
+            {
+              "opcode": "IF",
+              "position": 3
+            },
+            {
+              "opcode": "ELSE",
+              "position": 7
+            },
+            {
+              "opcode": "I32.NEG",
+              "position": 9
+            }
+          ],
+          "size_difference": 24,
+          "total_differences_a": 27,
+          "total_differences_b": 3
+        },
+        "function_a": {
+          "fingerprint_hash": "15145389458e8f5e28e584cec488a6a22e4b18e92e35e88c4d530941aaf486d6",
+          "index": 0,
+          "instruction_count": 36
+        },
+        "function_b": {
+          "fingerprint_hash": "0139bc93148a8f4b990b95f440f46f21aa5bbd5e6a3334bb3553cacbe9a3a1b2",
+          "index": 0,
+          "instruction_count": 12
+        },
+        "lcs_info": {
+          "lcs_opcodes": [
+            "LOCAL_GET",
+            "CONST_I32:CONST_ZERO",
+            "I32.GT_S",
+            "LOCAL_GET",
+            "CONST_I32:CONST_ONE",
+            "I32.ADD",
+            "LOCAL_GET",
+            "END",
+            "END"
+          ],
+          "length": 9,
+          "similarity_ratio": 0.25
+        },
+        "similarity_score": 0.468245
+      }
+    ],
+    "max_similarity": 0.468245,
+    "module_a_functions": [
+      {
+        "fingerprint_hash": "15145389458e8f5e28e584cec488a6a22e4b18e92e35e88c4d530941aaf486d6",
+        "index": 0,
+        "instruction_count": 36
+      }
+    ],
+    "module_b_functions": [
+      {
+        "fingerprint_hash": "0139bc93148a8f4b990b95f440f46f21aa5bbd5e6a3334bb3553cacbe9a3a1b2",
+        "index": 0,
+        "instruction_count": 12
+      }
+    ],
+    "sample_a": {
+      "binary_size": 108,
+      "description": "Iterative Fibonacci (homologous to fibonacci recursive)",
+      "name": "fibonacci_iterative"
+    },
+    "sample_b": {
+      "binary_size": 52,
+      "description": "Control flow: absolute value with if/else",
+      "name": "control_flow"
+    }
+  }
+}

@@ -1,7 +1,11 @@
 import base64
 from flask import Flask, request, jsonify
 
-from wasm_parser import WasmParser, Disassembler, ControlFlowAnalyzer, CallGraphAnalyzer, ModuleStats
+from wasm_parser import (
+    WasmParser, Disassembler, ControlFlowAnalyzer, CallGraphAnalyzer, ModuleStats,
+    ModuleFingerprintGenerator, CrossModuleMatcher, FunctionClusterer,
+    analyze_cluster_patterns
+)
 from wasm_parser import test_samples
 
 app = Flask(__name__)
@@ -29,7 +33,7 @@ def health():
     return jsonify({
         'status': 'ok',
         'service': 'WebAssembly Parser & Disassembler API',
-        'version': '1.0.0',
+        'version': '1.1.0',
         'endpoints': [
             'POST /api/structure - Module structure overview',
             'POST /api/types - Types and symbols',
@@ -38,9 +42,16 @@ def health():
             'POST /api/cfg - Control flow graph',
             'POST /api/call_graph - Function call graph',
             'POST /api/stats - Module statistics',
+            'POST /api/fingerprints - Generate function fingerprints for module',
+            'POST /api/fingerprint?func=N - Generate fingerprint for single function',
+            'POST /api/cross_similarity - Cross-module similarity matching (send two wasm binaries)',
+            'POST /api/cluster - Cluster similar functions within module',
             'GET /api/samples - List test samples',
             'GET /api/samples/<name> - Get sample binary data',
             'GET /api/samples/<name>/call_graph - Get call graph for sample',
+            'GET /api/samples/<name>/fingerprints - Get fingerprints for sample',
+            'GET /api/samples/<name>/cluster - Get cluster analysis for sample',
+            'GET /api/samples/compare?a=<name>&b=<name> - Compare two samples',
         ]
     })
 
@@ -325,6 +336,227 @@ def api_sample_test(name, endpoint):
     })
 
 
+@app.route('/api/fingerprints', methods=['POST'])
+def api_fingerprints():
+    try:
+        wasm_data = _get_wasm_data()
+        if not wasm_data:
+            return _error_response('No WASM data provided')
+
+        parser = WasmParser(wasm_data)
+        gen = ModuleFingerprintGenerator(parser)
+        result = gen.to_dict()
+
+        return jsonify(result)
+    except Exception as e:
+        return _error_response(f'Fingerprint generation error: {str(e)}')
+
+
+@app.route('/api/fingerprint', methods=['POST'])
+def api_fingerprint_single():
+    try:
+        wasm_data = _get_wasm_data()
+        if not wasm_data:
+            return _error_response('No WASM data provided')
+
+        func_idx = request.args.get('func', type=int)
+        if func_idx is None:
+            data = request.get_json(silent=True)
+            if data and 'function_index' in data:
+                func_idx = int(data['function_index'])
+
+        if func_idx is None:
+            return _error_response('Function index required: ?func=N or JSON {"function_index": N}')
+
+        parser = WasmParser(wasm_data)
+        from wasm_parser.function_fingerprint import FunctionFingerprint
+        fp = FunctionFingerprint(parser, func_idx)
+        result = fp.to_dict()
+
+        if 'error' in result:
+            return _error_response(result['error'])
+
+        return jsonify(result)
+    except Exception as e:
+        return _error_response(f'Fingerprint generation error: {str(e)}')
+
+
+def _parse_multipart_wasm():
+    wasm_a = None
+    wasm_b = None
+
+    content_type = request.content_type or ''
+
+    if 'multipart/form-data' in content_type:
+        files = request.files
+        if 'wasm_a' in files:
+            wasm_a = files['wasm_a'].read()
+        if 'wasm_b' in files:
+            wasm_b = files['wasm_b'].read()
+
+    if not wasm_a or not wasm_b:
+        data = request.get_json(silent=True)
+        if data:
+            if 'wasm_a_base64' in data:
+                wasm_a = base64.b64decode(data['wasm_a_base64'])
+            if 'wasm_b_base64' in data:
+                wasm_b = base64.b64decode(data['wasm_b_base64'])
+            if 'wasm_a_hex' in data:
+                wasm_a = bytes.fromhex(data['wasm_a_hex'])
+            if 'wasm_b_hex' in data:
+                wasm_b = bytes.fromhex(data['wasm_b_hex'])
+
+    if not wasm_a or not wasm_b:
+        raw = request.get_data()
+        if raw and len(raw) > 0:
+            try:
+                parts = raw.split(b'--WASM-BOUNDARY--')
+                if len(parts) >= 2:
+                    wasm_a = parts[0].strip()
+                    wasm_b = parts[1].strip()
+            except:
+                pass
+
+    return wasm_a, wasm_b
+
+
+@app.route('/api/cross_similarity', methods=['POST'])
+def api_cross_similarity():
+    try:
+        wasm_a, wasm_b = _parse_multipart_wasm()
+
+        if not wasm_a or not wasm_b:
+            return _error_response(
+                'Two WASM binaries required. Send multipart/form-data with wasm_a and wasm_b, '
+                'or JSON with wasm_a_base64/wasm_b_base64, '
+                'or raw bytes separated by --WASM-BOUNDARY--'
+            )
+
+        min_score = request.args.get('min_score', 0.3, type=float)
+        top_k = request.args.get('top_k', 3, type=int)
+
+        parser_a = WasmParser(wasm_a)
+        parser_b = WasmParser(wasm_b)
+
+        matcher = CrossModuleMatcher(parser_a, parser_b)
+        result = matcher.match_all(min_score=min_score, top_k_per_function=top_k)
+
+        return jsonify(result)
+    except Exception as e:
+        return _error_response(f'Cross-similarity error: {str(e)}')
+
+
+@app.route('/api/cluster', methods=['POST'])
+def api_cluster():
+    try:
+        wasm_data = _get_wasm_data()
+        if not wasm_data:
+            return _error_response('No WASM data provided')
+
+        threshold = request.args.get('threshold', 0.7, type=float)
+
+        parser = WasmParser(wasm_data)
+        clusterer = FunctionClusterer(parser)
+        result = clusterer.cluster_functions(threshold=threshold)
+
+        pattern_analysis = analyze_cluster_patterns(result)
+
+        return jsonify({
+            **result,
+            'pattern_analysis': pattern_analysis
+        })
+    except Exception as e:
+        return _error_response(f'Clustering error: {str(e)}')
+
+
+@app.route('/api/samples/<name>/fingerprints', methods=['GET'])
+def api_sample_fingerprints(name):
+    sample = test_samples.get_sample_by_name(name)
+    if not sample:
+        return _error_response(f'Sample "{name}" not found', 404)
+
+    try:
+        parser = WasmParser(sample['binary'])
+        gen = ModuleFingerprintGenerator(parser)
+        result = gen.to_dict()
+
+        return jsonify({
+            'sample': name,
+            'description': sample['description'],
+            **result
+        })
+    except Exception as e:
+        return _error_response(f'Fingerprint error: {str(e)}')
+
+
+@app.route('/api/samples/<name>/cluster', methods=['GET'])
+def api_sample_cluster(name):
+    sample = test_samples.get_sample_by_name(name)
+    if not sample:
+        return _error_response(f'Sample "{name}" not found', 404)
+
+    try:
+        threshold = request.args.get('threshold', 0.7, type=float)
+        parser = WasmParser(sample['binary'])
+        clusterer = FunctionClusterer(parser)
+        result = clusterer.cluster_functions(threshold=threshold)
+
+        pattern_analysis = analyze_cluster_patterns(result)
+
+        return jsonify({
+            'sample': name,
+            'description': sample['description'],
+            'threshold': threshold,
+            **result,
+            'pattern_analysis': pattern_analysis
+        })
+    except Exception as e:
+        return _error_response(f'Clustering error: {str(e)}')
+
+
+@app.route('/api/samples/compare', methods=['GET'])
+def api_samples_compare():
+    name_a = request.args.get('a')
+    name_b = request.args.get('b')
+
+    if not name_a or not name_b:
+        return _error_response('Two sample names required: ?a=<name>&b=<name>')
+
+    sample_a = test_samples.get_sample_by_name(name_a)
+    sample_b = test_samples.get_sample_by_name(name_b)
+
+    if not sample_a:
+        return _error_response(f'Sample "{name_a}" not found', 404)
+    if not sample_b:
+        return _error_response(f'Sample "{name_b}" not found', 404)
+
+    try:
+        min_score = request.args.get('min_score', 0.0, type=float)
+        top_k = request.args.get('top_k', 5, type=int)
+
+        parser_a = WasmParser(sample_a['binary'])
+        parser_b = WasmParser(sample_b['binary'])
+
+        matcher = CrossModuleMatcher(parser_a, parser_b)
+        result = matcher.match_all(min_score=min_score, top_k_per_function=top_k)
+
+        return jsonify({
+            'sample_a': {
+                'name': name_a,
+                'description': sample_a['description'],
+                'binary_size': len(sample_a['binary'])
+            },
+            'sample_b': {
+                'name': name_b,
+                'description': sample_b['description'],
+                'binary_size': len(sample_b['binary'])
+            },
+            **result
+        })
+    except Exception as e:
+        return _error_response(f'Comparison error: {str(e)}')
+
+
 if __name__ == '__main__':
     print('=' * 60)
     print('WebAssembly Parser & Disassembler API')
@@ -336,6 +568,9 @@ if __name__ == '__main__':
     print('  GET  /api/samples')
     print('  GET  /api/samples/<name>')
     print('  GET  /api/samples/<name>/call_graph')
+    print('  GET  /api/samples/<name>/fingerprints')
+    print('  GET  /api/samples/<name>/cluster')
+    print('  GET  /api/samples/compare?a=<name>&b=<name>')
     print('  POST /api/structure')
     print('  POST /api/types')
     print('  POST /api/disassemble?func=N')
@@ -343,6 +578,10 @@ if __name__ == '__main__':
     print('  POST /api/cfg?func=N')
     print('  POST /api/call_graph')
     print('  POST /api/stats')
+    print('  POST /api/fingerprints')
+    print('  POST /api/fingerprint?func=N')
+    print('  POST /api/cross_similarity')
+    print('  POST /api/cluster?threshold=N')
     print()
     print('Test samples available:')
     for s in test_samples.get_all_samples():

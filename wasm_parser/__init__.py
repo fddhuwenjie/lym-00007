@@ -3,6 +3,9 @@ from .disassembler import Disassembler
 from .control_flow import ControlFlowAnalyzer
 from .call_graph import CallGraphAnalyzer
 from .stats import ModuleStats
+from .function_fingerprint import ModuleFingerprintGenerator, FunctionFingerprint
+from .similarity_matcher import CrossModuleMatcher, combined_similarity, cosine_similarity, jaccard_similarity, lcs_with_alignment
+from .function_clustering import FunctionClusterer, analyze_cluster_patterns
 from . import test_samples
 
 __all__ = [
@@ -11,7 +14,16 @@ __all__ = [
     'ControlFlowAnalyzer',
     'CallGraphAnalyzer',
     'ModuleStats',
+    'ModuleFingerprintGenerator',
+    'FunctionFingerprint',
+    'CrossModuleMatcher',
+    'combined_similarity',
+    'cosine_similarity',
+    'jaccard_similarity',
+    'lcs_with_alignment',
+    'FunctionClusterer',
+    'analyze_cluster_patterns',
     'test_samples'
 ]
 
-__version__ = '1.0.0'
+__version__ = '1.1.0'
