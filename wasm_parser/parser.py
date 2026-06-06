@@ -89,33 +89,36 @@ class WasmParser:
         return export_section.get('exports', [])
 
     def get_functions(self) -> list:
-        func_section = self.parsed_sections.get('function', {'functions': []})
-        code_section = self.parsed_sections.get('code', {'code': []})
-
-        functions = []
-        funcs = func_section.get('functions', [])
-        code = code_section.get('code', [])
-
-        for i, f in enumerate(funcs):
-            fn = {
-                'index': i,
-                'type_index': f['type_index'],
-                'is_import': False
-            }
-            if i < len(code):
-                fn['code'] = code[i]
-            functions.append(fn)
-
         imports = self.get_imports()
         import_funcs = [imp for imp in imports if imp['kind'] == 'func']
+
+        functions = []
+
         for i, imp in enumerate(import_funcs):
-            functions.insert(0, {
+            functions.append({
                 'index': i,
                 'type_index': imp['description']['type_index'],
                 'is_import': True,
                 'module': imp['module'],
                 'name': imp['name']
             })
+
+        func_section = self.parsed_sections.get('function', {'functions': []})
+        code_section = self.parsed_sections.get('code', {'code': []})
+
+        funcs = func_section.get('functions', [])
+        code = code_section.get('code', [])
+
+        import_count = len(import_funcs)
+        for i, f in enumerate(funcs):
+            fn = {
+                'index': import_count + i,
+                'type_index': f['type_index'],
+                'is_import': False
+            }
+            if i < len(code):
+                fn['code'] = code[i]
+            functions.append(fn)
 
         return functions
 

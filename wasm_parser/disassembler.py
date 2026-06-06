@@ -141,14 +141,14 @@ class Disassembler:
             operand_str = self.format_operand(instr)
 
             if opcode == 'end':
-                indent = max(0, indent - 1)
                 if label_stack:
                     label_info = label_stack.pop()
                     if label_info['type'] == 'if':
                         indent = max(0, indent - 1)
-                        lines.append(' ' * (indent * indent_size) + ')')
-                    lines.append(' ' * (indent * indent_size) + 'end')
-                    continue
+                        lines.append(' ' * ((indent + 1) * indent_size) + ')')
+                    indent = max(0, indent - 1)
+                    lines.append(' ' * ((indent + 1) * indent_size) + ')')
+                continue
 
             prefix = ' ' * ((indent + 1) * indent_size)
 
@@ -184,14 +184,14 @@ class Disassembler:
                     result_str = f' (result {bt.get("type")})'
                 lines.append(prefix + f'(if $label{label_id}{result_str}')
                 indent += 1
-                lines.append(prefix + ' ' * indent_size + '(then')
+                lines.append(' ' * ((indent + 1) * indent_size) + '(then')
                 indent += 1
             elif opcode == 'else':
                 if label_stack and label_stack[-1]['type'] == 'if':
                     label_stack[-1]['has_else'] = True
                 indent = max(0, indent - 1)
-                lines.append(prefix[:-indent_size] + ')')
-                lines.append(prefix[:-indent_size] + '(else')
+                lines.append(' ' * ((indent + 1) * indent_size) + ')')
+                lines.append(' ' * ((indent + 1) * indent_size) + '(else')
                 indent += 1
             elif opcode == 'br':
                 target = instr['operands'].get('label_index', 0)

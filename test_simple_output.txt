@@ -1,0 +1,67 @@
+﻿control_flow WAT:
+(func $0 (param i32) (result i32)
+  local.get $var0
+  i32.const 0
+  i32.gt_s
+  (if $label0 (result i32)
+    (then
+      local.get $var0
+      i32.const 1
+      i32.add
+    )
+    (else
+      local.get $var0
+      i32.neg
+    )
+  )
+)
+
+--- Format check ---
+Open parens: 7, Close parens: 7
+Has "end": False
+Balanced: True
+
+with_imports - Functions:
+  Function 0: is_import=True, type_index=0
+  Function 1: is_import=True, type_index=1
+  Function 2: is_import=False, type_index=1
+
+with_imports - Local function WAT:
+(func $2 (param i32) (param i32) (result i32)
+  local.get $var0
+  local.get $var1
+  call $1
+  call $0
+)
+
+loop sample WAT:
+(func $0 (param i32) (result i32)
+  (local i32)
+  i32.const 0
+  local.set $var1
+  (block $label0
+    (loop $label1
+      local.get $var0
+      i32.const 1
+      i32.gt_s
+      br_if $label0
+      local.get $var1
+      local.get $var0
+      i32.add
+      local.set $var1
+      local.get $var0
+      i32.const 1
+      i32.sub
+      local.set $var0
+      br $label1
+    )
+  )
+  local.get $var1
+)
+
+Open parens: 6, Close parens: 6, Balanced: True
+Has "end": False
+
+============================================================
+ALL TESTS COMPLETED
+============================================================

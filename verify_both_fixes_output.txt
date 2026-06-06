@@ -1,0 +1,110 @@
+WebAssembly Parser API - Fix Verification Results
+============================================================
+============================================================
+Verifying Both Fixes: Function Index + WAT Format
+============================================================
+
+[1/4] Testing Function Index Fix (with_imports sample)
+------------------------------------------------------------
+Found 3 functions:
+  Function 0: is_import=True, type_index=0
+  Function 1: is_import=True, type_index=1
+  Function 2: is_import=False, type_index=1
+
+Import functions: 2
+Local functions: 1
+PASS: Function indices are continuous and unique!
+PASS: No index conflicts!
+
+Export 'compute': kind=func, target=2
+PASS: Export correctly points to local function index 2!
+
+[2/4] Testing Disassemble Call Targets (with_imports sample)
+------------------------------------------------------------
+Disassembly:
+  (func $2 (param i32) (param i32) (result i32)
+    local.get $var0
+    local.get $var1
+    call $1
+    call $0
+  )
+
+PASS: Call targets correctly reference function indices $0 and $1!
+
+[3/4] Testing WAT Format Fix (control_flow sample)
+------------------------------------------------------------
+Generated WAT:
+  (func $0 (param i32) (result i32)
+    local.get $var0
+    i32.const 0
+    i32.gt_s
+    (if $label0 (result i32)
+      (then
+        local.get $var0
+        i32.const 1
+        i32.add
+    )
+    (else
+        local.get $var0
+        i32.neg
+    )
+  )
+  )
+
+Structure check:
+  Has (if: True
+  Has (then: True
+  Has (else: True
+  Has i32.neg: True
+  Open parens: 7, Close parens: 7
+
+PASS: WAT format is correct (proper parentheses, no 'end' keyword)!
+
+[4/4] Testing WAT Format Fix (fibonacci sample)
+------------------------------------------------------------
+Generated WAT (first 20 lines):
+  (func $0 (param i32) (result i32)
+    local.get $var0
+    i32.const 2
+    i32.lt_u
+    (if $label0 (result i32)
+      (then
+        local.get $var0
+    )
+    (else
+        local.get $var0
+        i32.const 1
+        i32.sub
+        call $0
+        local.get $var0
+        i32.const 2
+        i32.sub
+        call $0
+        i32.add
+    )
+  )
+
+Format check:
+  Open parens: 7
+  Close parens: 7
+  Contains 'end' keyword: False
+
+PASS: Fibonacci WAT format is correct!
+
+============================================================
+SUMMARY
+============================================================
+Fix 1 - Function Index:
+  - Import functions occupy indices starting from 0
+  - Local functions continue from import function count
+  - No index conflicts between imports and locals
+  - Export targets use correct global function indices
+
+Fix 2 - WAT Format:
+  - Block/loop/if structures use parentheses '()' for closure
+  - No 'end' keyword in generated WAT
+  - Proper nesting of (if (then ...) (else ...))
+  - Balanced parentheses
+
+Both fixes verified successfully!
+============================================================

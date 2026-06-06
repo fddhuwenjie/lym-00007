@@ -559,6 +559,78 @@ def create_fibonacci() -> dict:
     }
 
 
+def create_with_imports() -> dict:
+    """
+    (module
+      (type $0 (func (param i32) (result i32)))
+      (type $1 (func (param i32 i32) (result i32)))
+      (import "env" "log" (func $0 (type $0)))
+      (import "env" "add" (func $1 (type $1)))
+      (func $2 (param i32 i32) (result i32)
+        local.get 0
+        local.get 1
+        call $1
+        call $0
+      )
+      (export "compute" (func $2))
+    )
+    """
+    type_section = bytes([
+        0x02,
+        0x60, 0x01, 0x7F, 0x01, 0x7F,
+        0x60, 0x02, 0x7F, 0x7F, 0x01, 0x7F
+    ])
+
+    import_section = bytes([
+        0x02,
+    ]) + _encode_string("env") + _encode_string("log") + bytes([0x00, 0x00]) + \
+        _encode_string("env") + _encode_string("add") + bytes([0x00, 0x01])
+
+    func_section = bytes([0x01, 0x01])
+
+    export_section = (
+        bytes([0x01]) +
+        _encode_string("compute") +
+        bytes([0x00, 0x02])
+    )
+
+    func_body = bytes([
+        0x00,
+        0x20, 0x00,
+        0x20, 0x01,
+        0x10, 0x01,
+        0x10, 0x00,
+        0x0B
+    ])
+    code_section = bytes([0x01]) + _leb128_u(len(func_body)) + func_body
+
+    wasm = _encode_header()
+    wasm += _encode_section(1, type_section)
+    wasm += _encode_section(2, import_section)
+    wasm += _encode_section(3, func_section)
+    wasm += _encode_section(7, export_section)
+    wasm += _encode_section(10, code_section)
+
+    return {
+        'name': 'with_imports',
+        'description': 'Module with 2 imported functions and 1 local function',
+        'wat_source': '''(module
+  (type $0 (func (param i32) (result i32)))
+  (type $1 (func (param i32 i32) (result i32)))
+  (import "env" "log" (func $0 (type $0)))
+  (import "env" "add" (func $1 (type $1)))
+  (func $2 (param i32 i32) (result i32)
+    local.get 0
+    local.get 1
+    call $1
+    call $0
+  )
+  (export "compute" (func $2)))''',
+        'binary': wasm,
+        'hex': wasm.hex()
+    }
+
+
 def get_all_samples() -> list:
     return [
         create_simple_arithmetic(),
@@ -567,6 +639,7 @@ def get_all_samples() -> list:
         create_loop(),
         create_multi_function(),
         create_fibonacci(),
+        create_with_imports(),
     ]
 
 
