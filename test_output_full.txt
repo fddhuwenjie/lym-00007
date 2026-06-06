@@ -1,0 +1,2324 @@
+﻿Testing WebAssembly Parser API
+Python version: 3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]
+
+============================================================
+Test: Health Check
+============================================================
+GET http://localhost:8007/api/health
+{
+  "endpoints": [
+    "POST /api/structure - Module structure overview",
+    "POST /api/types - Types and symbols",
+    "POST /api/disassemble - Disassemble function",
+    "POST /api/disassemble/all - Disassemble entire module",
+    "POST /api/cfg - Control flow graph",
+    "POST /api/stats - Module statistics",
+    "GET /api/samples - List test samples",
+    "GET /api/samples/<name> - Get sample binary data"
+  ],
+  "service": "WebAssembly Parser & Disassembler API",
+  "status": "ok",
+  "version": "1.0.0"
+}
+[PASS] Health check OK
+
+============================================================
+Test: List Samples
+============================================================
+GET http://localhost:8007/api/samples
+{
+  "count": 6,
+  "samples": [
+    {
+      "binary_size": 55,
+      "description": "Simple arithmetic: (a + b) * 2 - 10",
+      "endpoint": "/api/samples/simple_arithmetic",
+      "name": "simple_arithmetic",
+      "wat_source": "(module\n  (func $add_mul_sub (param i32 i32) (result i32)\n    local.get 0\n    local.get 1\n    i32.add\n    i32.const 2\n    i32.mul\n    i32.const 10\n    i32.sub)\n  (export \"add_mul_sub\" (func 0)))"
+    },
+    {
+      "binary_size": 52,
+      "description": "Control flow: absolute value with if/else",
+      "endpoint": "/api/samples/control_flow",
+      "name": "control_flow",
+      "wat_source": "(module\n  (func $abs (param i32) (result i32)\n    local.get 0\n    i32.const 0\n    i32.gt_s\n    if (result i32)\n      local.get 0\n      i32.const 1\n      i32.add\n    else\n      local.get 0\n      i32.neg\n    end)\n  (export \"abs\" (func 0)))"
+    },
+    {
+      "binary_size": 82,
+      "description": "Memory read/write operations with initial data",
+      "endpoint": "/api/samples/memory_rw",
+      "name": "memory_rw",
+      "wat_source": "(module\n  (memory 1)\n  (func $write (param i32 i32)\n    local.get 0\n    local.get 1\n    i32.store)\n  (func $read (param i32) (result i32)\n    local.get 0\n    i32.load)\n  (export \"write\" (func 0))\n  (export \"read\" (func 1))\n  (data (i32.const 0 \"\\00\\00\\00\\00\"))"
+    },
+    {
+      "binary_size": 72,
+      "description": "Loop: sum from 1 to N using loop/block",
+      "endpoint": "/api/samples/loop",
+      "name": "loop",
+      "wat_source": "(module\n  (func $sum (param i32 i32) (result i32)\n    (local i32)\n    i32.const 0\n    local.set 1\n    block\n      loop\n        local.get 0\n        i32.const 1\n        i32.gt_s\n        br_if 1\n        local.get 1\n        local.get 0\n        i32.add\n        local.set 1\n        local.get 0\n        i32.const 1\n        i32.sub\n        local.set 0\n        br 0\n      end\n    end\n    local.get 1)\n  (export \"sum\" (func 0
+... (truncated, total 3040 chars)
+[PASS] Found 6 samples
+
+
+############################################################
+Testing sample: simple_arithmetic
+############################################################
+
+============================================================
+Test: Get Sample: simple_arithmetic
+============================================================
+GET http://localhost:8007/api/samples/simple_arithmetic
+{
+  "binary_base64": "AGFzbQEAAAABBwFgAn9/AX8DAgEABw8BC2FkZF9tdWxfc3ViAAAKDwENACAAIAFqQQJsQQprCw==",
+  "binary_hex": "0061736d0100000001070160027f7f017f03020100070f010b6164645f6d756c5f73756200000a0f010d00200020016a41026c410a6b0b",
+  "binary_size": 55,
+  "description": "Simple arithmetic: (a + b) * 2 - 10",
+  "name": "simple_arithmetic",
+  "usage": {
+    "curl_base64": "curl -s -X POST -H 'Content-Type: application/json' -d '{\"wasm_base64\":\"AGFzbQEAAAABBwFgAn9/AX8DAgEABw8BC2FkZF9tdWxfc3ViAAAKDwENACAAIAFqQQJsQQprCw==\"}' http://localhost:8007/api/structure",
+    "curl_binary": "curl -s -X POST -H 'Content-Type: application/octet-stream' --data-binary \"@<(echo '0061736d0100000001070160027f7f017f03020100070f010b6164645f6d756c5f73756200000a0f010d00200020016a41026c410a6b0b' | xxd -r -p)\" http://localhost:8007/api/structure"
+  },
+  "wat_source": "(module\n  (func $add_mul_sub (param i32 i32) (result i32)\n    local.get 0\n    local.get 1\n    i32.add\n    i32.const 2\n    i32.mul\n    i32.const 10\n    i32.sub)\n  (export \"add_mul_sub\" (func 0)))"
+}
+[PASS] Got sample binary: 55 bytes
+
+============================================================
+Test: Structure: simple_arithmetic
+============================================================
+POST http://localhost:8007/api/structure
+{
+  "binary_size": 55,
+  "magic": "0061736d",
+  "section_count": 4,
+  "sections": [
+    {
+      "id": 1,
+      "name": "Type",
+      "offset": 8,
+      "payload_offset": 10,
+      "payload_size": 7,
+      "size": 9
+    },
+    {
+      "id": 3,
+      "name": "Function",
+      "offset": 17,
+      "payload_offset": 19,
+      "payload_size": 2,
+      "size": 4
+    },
+    {
+      "id": 7,
+      "name": "Export",
+      "offset": 21,
+      "payload_offset": 23,
+      "payload_size": 15,
+      "size": 17
+    },
+    {
+      "id": 10,
+      "name": "Code",
+      "offset": 38,
+      "payload_offset": 40,
+      "payload_size": 15,
+      "size": 17
+    }
+  ],
+  "version": "01000000"
+}
+[PASS] Structure: 4 sections
+
+============================================================
+Test: Types: simple_arithmetic
+============================================================
+POST http://localhost:8007/api/types
+{
+  "exports": [
+    {
+      "index": 0,
+      "index_target": 0,
+      "kind": "func",
+      "name": "add_mul_sub"
+    }
+  ],
+  "functions": [
+    {
+      "code": {
+        "body_offset": 3,
+        "body_size": 12,
+        "index": 0,
+        "instructions": [
+          {
+            "full_opcode": "0x20",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 3,
+            "opcode": "local.get",
+            "opcode_byte": 32,
+            "operand_type": "localidx",
+            "operands": {
+              "local_index": 0
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x20",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 5,
+            "opcode": "local.get",
+            "opcode_byte": 32,
+            "operand_type": "localidx",
+            "operands": {
+              "local_index": 1
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x6A",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 7,
+            "opcode": "i32.add",
+            "opcode_byte": 106,
+            "operand_type": "none",
+            "operands": {},
+            "size": 1
+          },
+          {
+            "full_opcode": "0x41",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 8,
+            "opcode": "i32.const",
+            "opcode_byte": 65,
+            "operand_type": "i32",
+            "operands": {
+              "value": 2,
+              "value_hex": "0x2"
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x6C",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 10,
+            "opcode": "i32.mul",
+            "opcode_byte": 108,
+            "operand_type": "none",
+            "operands": {},
+            "size": 1
+          },
+          {
+            "full_opcode": "0x41",
+            "is_ext
+... (truncated, total 3333 chars)
+[PASS] Types: 1 types, 1 exports
+
+============================================================
+Test: Disassemble func 0: simple_arithmetic
+============================================================
+POST http://localhost:8007/api/disassemble?func=0
+{
+  "function_index": 0,
+  "instruction_count": 8,
+  "is_import": false,
+  "locals": [],
+  "type_index": 0,
+  "wat": "(func $0 (param i32) (param i32) (result i32)\n  local.get $var0\n  local.get $var1\n  i32.add\n  i32.const 2\n  i32.mul\n  i32.const 10\n  i32.sub\n  end\n)"
+}
+[PASS] Disassembled func 0: 8 instrs
+
+============================================================
+Test: CFG func 0: simple_arithmetic
+============================================================
+POST http://localhost:8007/api/cfg?func=0
+{
+  "basic_blocks": [
+    {
+      "id": "BB_0",
+      "instruction_count": 8,
+      "instruction_end": 7,
+      "instruction_start": 0,
+      "instructions": [
+        {
+          "offset": 3,
+          "opcode": "local.get",
+          "opcode_hex": "0x20",
+          "operands": {
+            "local_index": 0
+          }
+        },
+        {
+          "offset": 5,
+          "opcode": "local.get",
+          "opcode_hex": "0x20",
+          "operands": {
+            "local_index": 1
+          }
+        },
+        {
+          "offset": 7,
+          "opcode": "i32.add",
+          "opcode_hex": "0x6A",
+          "operands": {}
+        },
+        {
+          "offset": 8,
+          "opcode": "i32.const",
+          "opcode_hex": "0x41",
+          "operands": {
+            "value": 2,
+            "value_hex": "0x2"
+          }
+        },
+        {
+          "offset": 10,
+          "opcode": "i32.mul",
+          "opcode_hex": "0x6C",
+          "operands": {}
+        },
+        {
+          "offset": 11,
+          "opcode": "i32.const",
+          "opcode_hex": "0x41",
+          "operands": {
+            "value": 10,
+            "value_hex": "0xa"
+          }
+        },
+        {
+          "offset": 13,
+          "opcode": "i32.sub",
+          "opcode_hex": "0x6B",
+          "operands": {}
+        },
+        {
+          "offset": 14,
+          "opcode": "end",
+          "opcode_hex": "0x0B",
+          "operands": {}
+        }
+      ],
+      "start_offset": 3,
+      "type": "code"
+    }
+  ],
+  "block_count": 1,
+  "dot_format": "digraph function_0 {\n  rankdir=TD;\n  node [shape=box, style=filled, fillcolor=lightgray, fontname=\"Courier\"];\n  edge [fontname=\"Courier\"];\n\n  ENTRY [shape=ellipse, fillcolor=palegreen];\n  EXIT [shape=ellipse, fillcolor=pink];\n\n  ENTRY -> BB_0;\n\n  BB_0 [fillcolor=lightgray, label=<<b>BB_0</b><br/><i>[code]</i><br/><font point-size=\"9\">local.get ...<br/>local.get ...<br/>i32.add<br/>i32.const ...<br/>i32.mul<br/>i32.const ...<br/>i32.sub<br/>e
+... (truncated, total 2167 chars)
+[PASS] CFG: 1 blocks, 0 edges
+
+============================================================
+Test: Stats: simple_arithmetic
+============================================================
+POST http://localhost:8007/api/stats
+{
+  "average_instructions_per_function": 8.0,
+  "binary_size": 55,
+  "code_density": 30.91,
+  "code_section_size": 17,
+  "data_section_size": 0,
+  "data_segment_count": 0,
+  "element_segment_count": 0,
+  "export_count": 1,
+  "exports_by_kind": {
+    "func": 1
+  },
+  "features": {
+    "bulk_memory": false,
+    "gc": false,
+    "multi_value": false,
+    "nontrapping_fptoint": false,
+    "reference_types": false,
+    "sign_extension": false,
+    "simd": false
+  },
+  "function_count": 1,
+  "global_count": 0,
+  "has_start_function": false,
+  "import_count": 0,
+  "imported_function_count": 0,
+  "imports_by_kind": {},
+  "local_function_count": 1,
+  "memory_count": 0,
+  "mutable_global_count": 0,
+  "opcode_top_15": [
+    {
+      "count": 2,
+      "opcode": "i32.const",
+      "percentage": 25.0
+    },
+    {
+      "count": 2,
+      "opcode": "local.get",
+      "percentage": 25.0
+    },
+    {
+      "count": 1,
+      "opcode": "end",
+      "percentage": 12.5
+    },
+    {
+      "count": 1,
+      "opcode": "i32.add",
+      "percentage": 12.5
+    },
+    {
+      "count": 1,
+      "opcode": "i32.mul",
+      "percentage": 12.5
+    },
+    {
+      "count": 1,
+      "opcode": "i32.sub",
+      "percentage": 12.5
+    }
+  ],
+  "section_count": 4,
+  "sections_by_type": {
+    "Code": 1,
+    "Export": 1,
+    "Function": 1,
+    "Type": 1
+  },
+  "table_count": 0,
+  "total_data_size": 0,
+  "total_instruction_count": 8,
+  "total_memory_bytes": 0,
+  "total_memory_pages": 0,
+  "type_count": 1,
+  "type_usage": {
+    "(i32, i32) -> (i32)": 1
+  }
+}
+[PASS] Stats: 1 functions, 8 instrs
+
+============================================================
+Test: Disassemble All: simple_arithmetic
+============================================================
+POST http://localhost:8007/api/disassemble/all
+{
+  "function_count": 1,
+  "functions": [
+    {
+      "function_index": 0,
+      "instruction_count": 8,
+      "is_import": false,
+      "locals": [],
+      "type_index": 0,
+      "wat": "(func $0 (param i32) (param i32) (result i32)\n  local.get $var0\n  local.get $var1\n  i32.add\n  i32.const 2\n  i32.mul\n  i32.const 10\n  i32.sub\n  end\n)"
+    }
+  ],
+  "module_wat": "(module\n  (type $0 (func (param i32) (param i32) (result i32)))\n  (export \"add_mul_sub\" (func $0))\n\n  (func $0 (param i32) (param i32) (result i32)\n    local.get $var0\n    local.get $var1\n    i32.add\n    i32.const 2\n    i32.mul\n    i32.const 10\n    i32.sub\n    end\n  )\n)"
+}
+[PASS] Module WAT: 270 chars
+
+
+############################################################
+Testing sample: control_flow
+############################################################
+
+============================================================
+Test: Get Sample: control_flow
+============================================================
+GET http://localhost:8007/api/samples/control_flow
+{
+  "binary_base64": "AGFzbQEAAAABBgFgAX8BfwMCAQAHBwEDYWJzAAAKFQETACAAQQBKBH8gAEEBagUgAGgLCw==",
+  "binary_hex": "0061736d0100000001060160017f017f030201000707010361627300000a15011300200041004a047f200041016a052000680b0b",
+  "binary_size": 52,
+  "description": "Control flow: absolute value with if/else",
+  "name": "control_flow",
+  "usage": {
+    "curl_base64": "curl -s -X POST -H 'Content-Type: application/json' -d '{\"wasm_base64\":\"AGFzbQEAAAABBgFgAX8BfwMCAQAHBwEDYWJzAAAKFQETACAAQQBKBH8gAEEBagUgAGgLCw==\"}' http://localhost:8007/api/structure",
+    "curl_binary": "curl -s -X POST -H 'Content-Type: application/octet-stream' --data-binary \"@<(echo '0061736d0100000001060160017f017f030201000707010361627300000a15011300200041004a047f200041016a052000680b0b' | xxd -r -p)\" http://localhost:8007/api/structure"
+  },
+  "wat_source": "(module\n  (func $abs (param i32) (result i32)\n    local.get 0\n    i32.const 0\n    i32.gt_s\n    if (result i32)\n      local.get 0\n      i32.const 1\n      i32.add\n    else\n      local.get 0\n      i32.neg\n    end)\n  (export \"abs\" (func 0)))"
+}
+[PASS] Got sample binary: 52 bytes
+
+============================================================
+Test: Structure: control_flow
+============================================================
+POST http://localhost:8007/api/structure
+{
+  "binary_size": 52,
+  "magic": "0061736d",
+  "section_count": 4,
+  "sections": [
+    {
+      "id": 1,
+      "name": "Type",
+      "offset": 8,
+      "payload_offset": 10,
+      "payload_size": 6,
+      "size": 8
+    },
+    {
+      "id": 3,
+      "name": "Function",
+      "offset": 16,
+      "payload_offset": 18,
+      "payload_size": 2,
+      "size": 4
+    },
+    {
+      "id": 7,
+      "name": "Export",
+      "offset": 20,
+      "payload_offset": 22,
+      "payload_size": 7,
+      "size": 9
+    },
+    {
+      "id": 10,
+      "name": "Code",
+      "offset": 29,
+      "payload_offset": 31,
+      "payload_size": 21,
+      "size": 23
+    }
+  ],
+  "version": "01000000"
+}
+[PASS] Structure: 4 sections
+
+============================================================
+Test: Types: control_flow
+============================================================
+POST http://localhost:8007/api/types
+{
+  "exports": [
+    {
+      "index": 0,
+      "index_target": 0,
+      "kind": "func",
+      "name": "abs"
+    }
+  ],
+  "functions": [
+    {
+      "code": {
+        "body_offset": 3,
+        "body_size": 18,
+        "index": 0,
+        "instructions": [
+          {
+            "full_opcode": "0x20",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 3,
+            "opcode": "local.get",
+            "opcode_byte": 32,
+            "operand_type": "localidx",
+            "operands": {
+              "local_index": 0
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x41",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 5,
+            "opcode": "i32.const",
+            "opcode_byte": 65,
+            "operand_type": "i32",
+            "operands": {
+              "value": 0,
+              "value_hex": "0x0"
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x4A",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 7,
+            "opcode": "i32.gt_s",
+            "opcode_byte": 74,
+            "operand_type": "none",
+            "operands": {},
+            "size": 1
+          },
+          {
+            "full_opcode": "0x04",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 8,
+            "opcode": "if",
+            "opcode_byte": 4,
+            "operand_type": "blocktype",
+            "operands": {
+              "blocktype": {
+                "type": "i32"
+              }
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x20",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 10,
+            "opcode": "local.get",
+            "opcode_byte": 32,
+            "operand_type": "localidx",
+            "operands": {
+              "local_index": 0
+            },
+            "size": 2
+ 
+... (truncated, total 4633 chars)
+[PASS] Types: 1 types, 1 exports
+
+============================================================
+Test: Disassemble func 0: control_flow
+============================================================
+POST http://localhost:8007/api/disassemble?func=0
+{
+  "function_index": 0,
+  "instruction_count": 12,
+  "is_import": false,
+  "locals": [],
+  "type_index": 0,
+  "wat": "(func $0 (param i32) (result i32)\n  local.get $var0\n  i32.const 0\n  i32.gt_s\n  (if $label0 (result i32)\n    (then\n      local.get $var0\n      i32.const 1\n      i32.add\n    )\n    (else\n      local.get $var0\n      i32.ctz\n)\nend\n  end\n)"
+}
+[PASS] Disassembled func 0: 12 instrs
+
+============================================================
+Test: CFG func 0: control_flow
+============================================================
+POST http://localhost:8007/api/cfg?func=0
+{
+  "basic_blocks": [
+    {
+      "id": "BB_0",
+      "instruction_count": 3,
+      "instruction_end": 2,
+      "instruction_start": 0,
+      "instructions": [
+        {
+          "offset": 3,
+          "opcode": "local.get",
+          "opcode_hex": "0x20",
+          "operands": {
+            "local_index": 0
+          }
+        },
+        {
+          "offset": 5,
+          "opcode": "i32.const",
+          "opcode_hex": "0x41",
+          "operands": {
+            "value": 0,
+            "value_hex": "0x0"
+          }
+        },
+        {
+          "offset": 7,
+          "opcode": "i32.gt_s",
+          "opcode_hex": "0x4A",
+          "operands": {}
+        }
+      ],
+      "start_offset": 3,
+      "type": "code"
+    },
+    {
+      "id": "BB_1",
+      "instruction_count": 4,
+      "instruction_end": 6,
+      "instruction_start": 3,
+      "instructions": [
+        {
+          "offset": 8,
+          "opcode": "if",
+          "opcode_hex": "0x04",
+          "operands": {
+            "blocktype": {
+              "type": "i32"
+            }
+          }
+        },
+        {
+          "offset": 10,
+          "opcode": "local.get",
+          "opcode_hex": "0x20",
+          "operands": {
+            "local_index": 0
+          }
+        },
+        {
+          "offset": 12,
+          "opcode": "i32.const",
+          "opcode_hex": "0x41",
+          "operands": {
+            "value": 1,
+            "value_hex": "0x1"
+          }
+        },
+        {
+          "offset": 14,
+          "opcode": "i32.add",
+          "opcode_hex": "0x6A",
+          "operands": {}
+        }
+      ],
+      "start_offset": 8,
+      "type": "if_cond"
+    },
+    {
+      "id": "BB_2",
+      "instruction_count": 1,
+      "instruction_end": 7,
+      "instruction_start": 7,
+      "instructions": [
+        {
+          "offset": 15,
+          "opcode": "else",
+          "opcode_hex": "0x05",
+          "operands": {}
+        }
+      ],
+      "start_offset": 15,
+      "type": "else"
+    },
+    {
+      "id": "BB_3"
+... (truncated, total 4686 chars)
+[PASS] CFG: 5 blocks, 4 edges
+
+============================================================
+Test: Stats: control_flow
+============================================================
+POST http://localhost:8007/api/stats
+{
+  "average_instructions_per_function": 12.0,
+  "binary_size": 52,
+  "code_density": 44.23,
+  "code_section_size": 23,
+  "data_section_size": 0,
+  "data_segment_count": 0,
+  "element_segment_count": 0,
+  "export_count": 1,
+  "exports_by_kind": {
+    "func": 1
+  },
+  "features": {
+    "bulk_memory": false,
+    "gc": false,
+    "multi_value": false,
+    "nontrapping_fptoint": false,
+    "reference_types": false,
+    "sign_extension": false,
+    "simd": false
+  },
+  "function_count": 1,
+  "global_count": 0,
+  "has_start_function": false,
+  "import_count": 0,
+  "imported_function_count": 0,
+  "imports_by_kind": {},
+  "local_function_count": 1,
+  "memory_count": 0,
+  "mutable_global_count": 0,
+  "opcode_top_15": [
+    {
+      "count": 3,
+      "opcode": "local.get",
+      "percentage": 25.0
+    },
+    {
+      "count": 2,
+      "opcode": "end",
+      "percentage": 16.67
+    },
+    {
+      "count": 2,
+      "opcode": "i32.const",
+      "percentage": 16.67
+    },
+    {
+      "count": 1,
+      "opcode": "else",
+      "percentage": 8.33
+    },
+    {
+      "count": 1,
+      "opcode": "i32.add",
+      "percentage": 8.33
+    },
+    {
+      "count": 1,
+      "opcode": "i32.ctz",
+      "percentage": 8.33
+    },
+    {
+      "count": 1,
+      "opcode": "i32.gt_s",
+      "percentage": 8.33
+    },
+    {
+      "count": 1,
+      "opcode": "if",
+      "percentage": 8.33
+    }
+  ],
+  "section_count": 4,
+  "sections_by_type": {
+    "Code": 1,
+    "Export": 1,
+    "Function": 1,
+    "Type": 1
+  },
+  "table_count": 0,
+  "total_data_size": 0,
+  "total_instruction_count": 12,
+  "total_memory_bytes": 0,
+  "total_memory_pages": 0,
+  "type_count": 1,
+  "type_usage": {
+    "(i32) -> (i32)": 1
+  }
+}
+[PASS] Stats: 1 functions, 12 instrs
+
+============================================================
+Test: Disassemble All: control_flow
+============================================================
+POST http://localhost:8007/api/disassemble/all
+{
+  "function_count": 1,
+  "functions": [
+    {
+      "function_index": 0,
+      "instruction_count": 12,
+      "is_import": false,
+      "locals": [],
+      "type_index": 0,
+      "wat": "(func $0 (param i32) (result i32)\n  local.get $var0\n  i32.const 0\n  i32.gt_s\n  (if $label0 (result i32)\n    (then\n      local.get $var0\n      i32.const 1\n      i32.add\n    )\n    (else\n      local.get $var0\n      i32.ctz\n)\nend\n  end\n)"
+    }
+  ],
+  "module_wat": "(module\n  (type $0 (func (param i32) (result i32)))\n  (export \"abs\" (func $0))\n\n  (func $0 (param i32) (result i32)\n    local.get $var0\n    i32.const 0\n    i32.gt_s\n    (if $label0 (result i32)\n      (then\n        local.get $var0\n        i32.const 1\n        i32.add\n      )\n      (else\n        local.get $var0\n        i32.ctz\n  )\n  end\n    end\n  )\n)"
+}
+[PASS] Module WAT: 349 chars
+
+
+############################################################
+Testing sample: memory_rw
+############################################################
+
+============================================================
+Test: Get Sample: memory_rw
+============================================================
+GET http://localhost:8007/api/samples/memory_rw
+{
+  "binary_base64": "AGFzbQEAAAABCwJgAn9/AGABfwF/AwMCAAEFAwEAAQcQAgV3cml0ZQAABHJlYWQAAQoTAgkAIAAgATYCAAsHACAAKAIACwsKAQBBAAsEAAAAAA==",
+  "binary_hex": "0061736d01000000010b0260027f7f0060017f017f030302000105030100010710020577726974650000047265616400010a13020900200020013602000b070020002802000b0b0a010041000b0400000000",
+  "binary_size": 82,
+  "description": "Memory read/write operations with initial data",
+  "name": "memory_rw",
+  "usage": {
+    "curl_base64": "curl -s -X POST -H 'Content-Type: application/json' -d '{\"wasm_base64\":\"AGFzbQEAAAABCwJgAn9/AGABfwF/AwMCAAEFAwEAAQcQAgV3cml0ZQAABHJlYWQAAQoTAgkAIAAgATYCAAsHACAAKAIACwsKAQBBAAsEAAAAAA==\"}' http://localhost:8007/api/structure",
+    "curl_binary": "curl -s -X POST -H 'Content-Type: application/octet-stream' --data-binary \"@<(echo '0061736d01000000010b0260027f7f0060017f017f030302000105030100010710020577726974650000047265616400010a13020900200020013602000b070020002802000b0b0a010041000b0400000000' | xxd -r -p)\" http://localhost:8007/api/structure"
+  },
+  "wat_source": "(module\n  (memory 1)\n  (func $write (param i32 i32)\n    local.get 0\n    local.get 1\n    i32.store)\n  (func $read (param i32) (result i32)\n    local.get 0\n    i32.load)\n  (export \"write\" (func 0))\n  (export \"read\" (func 1))\n  (data (i32.const 0 \"\\00\\00\\00\\00\"))"
+}
+[PASS] Got sample binary: 82 bytes
+
+============================================================
+Test: Structure: memory_rw
+============================================================
+POST http://localhost:8007/api/structure
+{
+  "binary_size": 82,
+  "magic": "0061736d",
+  "section_count": 6,
+  "sections": [
+    {
+      "id": 1,
+      "name": "Type",
+      "offset": 8,
+      "payload_offset": 10,
+      "payload_size": 11,
+      "size": 13
+    },
+    {
+      "id": 3,
+      "name": "Function",
+      "offset": 21,
+      "payload_offset": 23,
+      "payload_size": 3,
+      "size": 5
+    },
+    {
+      "id": 5,
+      "name": "Memory",
+      "offset": 26,
+      "payload_offset": 28,
+      "payload_size": 3,
+      "size": 5
+    },
+    {
+      "id": 7,
+      "name": "Export",
+      "offset": 31,
+      "payload_offset": 33,
+      "payload_size": 16,
+      "size": 18
+    },
+    {
+      "id": 10,
+      "name": "Code",
+      "offset": 49,
+      "payload_offset": 51,
+      "payload_size": 19,
+      "size": 21
+    },
+    {
+      "id": 11,
+      "name": "Data",
+      "offset": 70,
+      "payload_offset": 72,
+      "payload_size": 10,
+      "size": 12
+    }
+  ],
+  "version": "01000000"
+}
+[PASS] Structure: 6 sections
+
+============================================================
+Test: Types: memory_rw
+============================================================
+POST http://localhost:8007/api/types
+{
+  "exports": [
+    {
+      "index": 0,
+      "index_target": 0,
+      "kind": "func",
+      "name": "write"
+    },
+    {
+      "index": 1,
+      "index_target": 1,
+      "kind": "func",
+      "name": "read"
+    }
+  ],
+  "functions": [
+    {
+      "code": {
+        "body_offset": 3,
+        "body_size": 8,
+        "index": 0,
+        "instructions": [
+          {
+            "full_opcode": "0x20",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 3,
+            "opcode": "local.get",
+            "opcode_byte": 32,
+            "operand_type": "localidx",
+            "operands": {
+              "local_index": 0
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x20",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 5,
+            "opcode": "local.get",
+            "opcode_byte": 32,
+            "operand_type": "localidx",
+            "operands": {
+              "local_index": 1
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x36",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 7,
+            "opcode": "i32.store",
+            "opcode_byte": 54,
+            "operand_type": "memarg",
+            "operands": {
+              "align": 2,
+              "offset": 0
+            },
+            "size": 3
+          },
+          {
+            "full_opcode": "0x0B",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 10,
+            "opcode": "end",
+            "opcode_byte": 11,
+            "operand_type": "none",
+            "operands": {},
+            "size": 1
+          }
+        ],
+        "local_count": 0,
+        "locals": [],
+        "size": 9
+      },
+      "index": 0,
+      "is_import": false,
+      "type_index": 0
+    },
+    {
+      "code": {
+        "body_offset": 13,
+        "body_size": 6,
+        "index": 1,
+        "instructions": [
+      
+... (truncated, total 3673 chars)
+[PASS] Types: 2 types, 2 exports
+
+============================================================
+Test: Disassemble func 0: memory_rw
+============================================================
+POST http://localhost:8007/api/disassemble?func=0
+{
+  "function_index": 0,
+  "instruction_count": 4,
+  "is_import": false,
+  "locals": [],
+  "type_index": 0,
+  "wat": "(func $0 (param i32) (param i32)\n  local.get $var0\n  local.get $var1\n  i32.store align=4\n  end\n)"
+}
+[PASS] Disassembled func 0: 4 instrs
+
+============================================================
+Test: CFG func 0: memory_rw
+============================================================
+POST http://localhost:8007/api/cfg?func=0
+{
+  "basic_blocks": [
+    {
+      "id": "BB_0",
+      "instruction_count": 4,
+      "instruction_end": 3,
+      "instruction_start": 0,
+      "instructions": [
+        {
+          "offset": 3,
+          "opcode": "local.get",
+          "opcode_hex": "0x20",
+          "operands": {
+            "local_index": 0
+          }
+        },
+        {
+          "offset": 5,
+          "opcode": "local.get",
+          "opcode_hex": "0x20",
+          "operands": {
+            "local_index": 1
+          }
+        },
+        {
+          "offset": 7,
+          "opcode": "i32.store",
+          "opcode_hex": "0x36",
+          "operands": {
+            "align": 2,
+            "offset": 0
+          }
+        },
+        {
+          "offset": 10,
+          "opcode": "end",
+          "opcode_hex": "0x0B",
+          "operands": {}
+        }
+      ],
+      "start_offset": 3,
+      "type": "code"
+    }
+  ],
+  "block_count": 1,
+  "dot_format": "digraph function_0 {\n  rankdir=TD;\n  node [shape=box, style=filled, fillcolor=lightgray, fontname=\"Courier\"];\n  edge [fontname=\"Courier\"];\n\n  ENTRY [shape=ellipse, fillcolor=palegreen];\n  EXIT [shape=ellipse, fillcolor=pink];\n\n  ENTRY -> BB_0;\n\n  BB_0 [fillcolor=lightgray, label=<<b>BB_0</b><br/><i>[code]</i><br/><font point-size=\"9\">local.get ...<br/>local.get ...<br/>i32.store ...<br/>end<br/></font>>];\n\n}",
+  "edge_count": 0,
+  "edges": [],
+  "function_index": 0,
+  "graphviz_render_hint": "Save to .dot file and run: dot -Tpng cfg.dot -o cfg.png"
+}
+[PASS] CFG: 1 blocks, 0 edges
+
+============================================================
+Test: Stats: memory_rw
+============================================================
+POST http://localhost:8007/api/stats
+{
+  "average_instructions_per_function": 3.5,
+  "binary_size": 82,
+  "code_density": 25.61,
+  "code_section_size": 21,
+  "data_section_size": 12,
+  "data_segment_count": 1,
+  "element_segment_count": 0,
+  "export_count": 2,
+  "exports_by_kind": {
+    "func": 2
+  },
+  "features": {
+    "bulk_memory": false,
+    "gc": false,
+    "multi_value": false,
+    "nontrapping_fptoint": false,
+    "reference_types": false,
+    "sign_extension": false,
+    "simd": false
+  },
+  "function_count": 2,
+  "global_count": 0,
+  "has_start_function": false,
+  "import_count": 0,
+  "imported_function_count": 0,
+  "imports_by_kind": {},
+  "local_function_count": 2,
+  "memory_count": 1,
+  "mutable_global_count": 0,
+  "opcode_top_15": [
+    {
+      "count": 3,
+      "opcode": "local.get",
+      "percentage": 42.86
+    },
+    {
+      "count": 2,
+      "opcode": "end",
+      "percentage": 28.57
+    },
+    {
+      "count": 1,
+      "opcode": "i32.load",
+      "percentage": 14.29
+    },
+    {
+      "count": 1,
+      "opcode": "i32.store",
+      "percentage": 14.29
+    }
+  ],
+  "section_count": 6,
+  "sections_by_type": {
+    "Code": 1,
+    "Data": 1,
+    "Export": 1,
+    "Function": 1,
+    "Memory": 1,
+    "Type": 1
+  },
+  "table_count": 0,
+  "total_data_size": 4,
+  "total_instruction_count": 7,
+  "total_memory_bytes": 0,
+  "total_memory_pages": 0,
+  "type_count": 2,
+  "type_usage": {
+    "(i32) -> (i32)": 1,
+    "(i32, i32) -> ()": 1
+  }
+}
+[PASS] Stats: 2 functions, 7 instrs
+
+============================================================
+Test: Disassemble All: memory_rw
+============================================================
+POST http://localhost:8007/api/disassemble/all
+{
+  "function_count": 2,
+  "functions": [
+    {
+      "function_index": 0,
+      "instruction_count": 4,
+      "is_import": false,
+      "locals": [],
+      "type_index": 0,
+      "wat": "(func $0 (param i32) (param i32)\n  local.get $var0\n  local.get $var1\n  i32.store align=4\n  end\n)"
+    },
+    {
+      "function_index": 1,
+      "instruction_count": 3,
+      "is_import": false,
+      "locals": [],
+      "type_index": 1,
+      "wat": "(func $1 (param i32) (result i32)\n  local.get $var0\n  i32.load align=4\n  end\n)"
+    }
+  ],
+  "module_wat": "(module\n  (type $0 (func (param i32) (param i32)))\n  (type $1 (func (param i32) (result i32)))\n  (memory $0 0 1)\n  (export \"write\" (func $0))\n  (export \"read\" (func $1))\n\n  (func $0 (param i32) (param i32)\n    local.get $var0\n    local.get $var1\n    i32.store align=4\n    end\n  )\n\n  (func $1 (param i32) (result i32)\n    local.get $var0\n    i32.load align=4\n    end\n  )\n)"
+}
+[PASS] Module WAT: 371 chars
+
+
+############################################################
+Testing sample: loop
+############################################################
+
+============================================================
+Test: Get Sample: loop
+============================================================
+GET http://localhost:8007/api/samples/loop
+{
+  "binary_base64": "AGFzbQEAAAABBgFgAX8BfwMCAQAHBwEDc3VtAAAKKQEnAQF/QQAhAQJAA0AgAEEBSg0BIAEgAGohASAAQQFrIQAMAAsLIAEL",
+  "binary_hex": "0061736d0100000001060160017f017f030201000707010373756d00000a29012701017f4100210102400340200041014a0d01200120006a2101200041016b21000c000b0b20010b",
+  "binary_size": 72,
+  "description": "Loop: sum from 1 to N using loop/block",
+  "name": "loop",
+  "usage": {
+    "curl_base64": "curl -s -X POST -H 'Content-Type: application/json' -d '{\"wasm_base64\":\"AGFzbQEAAAABBgFgAX8BfwMCAQAHBwEDc3VtAAAKKQEnAQF/QQAhAQJAA0AgAEEBSg0BIAEgAGohASAAQQFrIQAMAAsLIAEL\"}' http://localhost:8007/api/structure",
+    "curl_binary": "curl -s -X POST -H 'Content-Type: application/octet-stream' --data-binary \"@<(echo '0061736d0100000001060160017f017f030201000707010373756d00000a29012701017f4100210102400340200041014a0d01200120006a2101200041016b21000c000b0b20010b' | xxd -r -p)\" http://localhost:8007/api/structure"
+  },
+  "wat_source": "(module\n  (func $sum (param i32 i32) (result i32)\n    (local i32)\n    i32.const 0\n    local.set 1\n    block\n      loop\n        local.get 0\n        i32.const 1\n        i32.gt_s\n        br_if 1\n        local.get 1\n        local.get 0\n        i32.add\n        local.set 1\n        local.get 0\n        i32.const 1\n        i32.sub\n        local.set 0\n        br 0\n      end\n    end\n    local.get 1)\n  (export \"sum\" (func 0)))"
+}
+[PASS] Got sample binary: 72 bytes
+
+============================================================
+Test: Structure: loop
+============================================================
+POST http://localhost:8007/api/structure
+{
+  "binary_size": 72,
+  "magic": "0061736d",
+  "section_count": 4,
+  "sections": [
+    {
+      "id": 1,
+      "name": "Type",
+      "offset": 8,
+      "payload_offset": 10,
+      "payload_size": 6,
+      "size": 8
+    },
+    {
+      "id": 3,
+      "name": "Function",
+      "offset": 16,
+      "payload_offset": 18,
+      "payload_size": 2,
+      "size": 4
+    },
+    {
+      "id": 7,
+      "name": "Export",
+      "offset": 20,
+      "payload_offset": 22,
+      "payload_size": 7,
+      "size": 9
+    },
+    {
+      "id": 10,
+      "name": "Code",
+      "offset": 29,
+      "payload_offset": 31,
+      "payload_size": 41,
+      "size": 43
+    }
+  ],
+  "version": "01000000"
+}
+[PASS] Structure: 4 sections
+
+============================================================
+Test: Types: loop
+============================================================
+POST http://localhost:8007/api/types
+{
+  "exports": [
+    {
+      "index": 0,
+      "index_target": 0,
+      "kind": "func",
+      "name": "sum"
+    }
+  ],
+  "functions": [
+    {
+      "code": {
+        "body_offset": 5,
+        "body_size": 36,
+        "index": 0,
+        "instructions": [
+          {
+            "full_opcode": "0x41",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 5,
+            "opcode": "i32.const",
+            "opcode_byte": 65,
+            "operand_type": "i32",
+            "operands": {
+              "value": 0,
+              "value_hex": "0x0"
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x21",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 7,
+            "opcode": "local.set",
+            "opcode_byte": 33,
+            "operand_type": "localidx",
+            "operands": {
+              "local_index": 1
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x02",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 9,
+            "opcode": "block",
+            "opcode_byte": 2,
+            "operand_type": "blocktype",
+            "operands": {
+              "blocktype": {
+                "type": "empty"
+              }
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x03",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 11,
+            "opcode": "loop",
+            "opcode_byte": 3,
+            "operand_type": "blocktype",
+            "operands": {
+              "blocktype": {
+                "type": "empty"
+              }
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x20",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 13,
+            "opcode": "local.get",
+            "opcode_byte": 32,
+            "operand_type": "localidx",
+... (truncated, total 7925 chars)
+[PASS] Types: 1 types, 1 exports
+
+============================================================
+Test: Disassemble func 0: loop
+============================================================
+POST http://localhost:8007/api/disassemble?func=0
+{
+  "function_index": 0,
+  "instruction_count": 21,
+  "is_import": false,
+  "locals": [
+    {
+      "count": 1,
+      "type": "i32"
+    }
+  ],
+  "type_index": 0,
+  "wat": "(func $0 (param i32) (result i32)\n  (local i32)\n  i32.const 0\n  local.set $var1\n  (block $label0\n    (loop $label1\n      local.get $var0\n      i32.const 1\n      i32.gt_s\n      br_if $label0\n      local.get $var1\n      local.get $var0\n      i32.add\n      local.set $var1\n      local.get $var0\n      i32.const 1\n      i32.sub\n      local.set $var0\n      br $label1\n  end\nend\n  local.get $var1\n  end\n)"
+}
+[PASS] Disassembled func 0: 21 instrs
+
+============================================================
+Test: CFG func 0: loop
+============================================================
+POST http://localhost:8007/api/cfg?func=0
+{
+  "basic_blocks": [
+    {
+      "id": "BB_0",
+      "instruction_count": 2,
+      "instruction_end": 1,
+      "instruction_start": 0,
+      "instructions": [
+        {
+          "offset": 5,
+          "opcode": "i32.const",
+          "opcode_hex": "0x41",
+          "operands": {
+            "value": 0,
+            "value_hex": "0x0"
+          }
+        },
+        {
+          "offset": 7,
+          "opcode": "local.set",
+          "opcode_hex": "0x21",
+          "operands": {
+            "local_index": 1
+          }
+        }
+      ],
+      "start_offset": 5,
+      "type": "code"
+    },
+    {
+      "id": "BB_1",
+      "instruction_count": 1,
+      "instruction_end": 2,
+      "instruction_start": 2,
+      "instructions": [
+        {
+          "offset": 9,
+          "opcode": "block",
+          "opcode_hex": "0x02",
+          "operands": {
+            "blocktype": {
+              "type": "empty"
+            }
+          }
+        }
+      ],
+      "start_offset": 9,
+      "type": "block"
+    },
+    {
+      "id": "BB_2",
+      "instruction_count": 5,
+      "instruction_end": 7,
+      "instruction_start": 3,
+      "instructions": [
+        {
+          "offset": 11,
+          "opcode": "loop",
+          "opcode_hex": "0x03",
+          "operands": {
+            "blocktype": {
+              "type": "empty"
+            }
+          }
+        },
+        {
+          "offset": 13,
+          "opcode": "local.get",
+          "opcode_hex": "0x20",
+          "operands": {
+            "local_index": 0
+          }
+        },
+        {
+          "offset": 15,
+          "opcode": "i32.const",
+          "opcode_hex": "0x41",
+          "operands": {
+            "value": 1,
+            "value_hex": "0x1"
+          }
+        },
+        {
+          "offset": 17,
+          "opcode": "i32.gt_s",
+          "opcode_hex": "0x4A",
+          "operands": {}
+        },
+        {
+          "offset": 18,
+          "opcode": "br_if",
+          "opcode_hex": "0x0D",
+          "operands": {
+            "l
+... (truncated, total 7640 chars)
+[PASS] CFG: 7 blocks, 7 edges
+
+============================================================
+Test: Stats: loop
+============================================================
+POST http://localhost:8007/api/stats
+{
+  "average_instructions_per_function": 21.0,
+  "binary_size": 72,
+  "code_density": 59.72,
+  "code_section_size": 43,
+  "data_section_size": 0,
+  "data_segment_count": 0,
+  "element_segment_count": 0,
+  "export_count": 1,
+  "exports_by_kind": {
+    "func": 1
+  },
+  "features": {
+    "bulk_memory": false,
+    "gc": false,
+    "multi_value": false,
+    "nontrapping_fptoint": false,
+    "reference_types": false,
+    "sign_extension": false,
+    "simd": false
+  },
+  "function_count": 1,
+  "global_count": 0,
+  "has_start_function": false,
+  "import_count": 0,
+  "imported_function_count": 0,
+  "imports_by_kind": {},
+  "local_function_count": 1,
+  "memory_count": 0,
+  "mutable_global_count": 0,
+  "opcode_top_15": [
+    {
+      "count": 5,
+      "opcode": "local.get",
+      "percentage": 23.81
+    },
+    {
+      "count": 3,
+      "opcode": "end",
+      "percentage": 14.29
+    },
+    {
+      "count": 3,
+      "opcode": "i32.const",
+      "percentage": 14.29
+    },
+    {
+      "count": 3,
+      "opcode": "local.set",
+      "percentage": 14.29
+    },
+    {
+      "count": 1,
+      "opcode": "block",
+      "percentage": 4.76
+    },
+    {
+      "count": 1,
+      "opcode": "br",
+      "percentage": 4.76
+    },
+    {
+      "count": 1,
+      "opcode": "br_if",
+      "percentage": 4.76
+    },
+    {
+      "count": 1,
+      "opcode": "i32.add",
+      "percentage": 4.76
+    },
+    {
+      "count": 1,
+      "opcode": "i32.gt_s",
+      "percentage": 4.76
+    },
+    {
+      "count": 1,
+      "opcode": "i32.sub",
+      "percentage": 4.76
+    },
+    {
+      "count": 1,
+      "opcode": "loop",
+      "percentage": 4.76
+    }
+  ],
+  "section_count": 4,
+  "sections_by_type": {
+    "Code": 1,
+    "Export": 1,
+    "Function": 1,
+    "Type": 1
+  },
+  "table_count": 0,
+  "total_data_size": 0,
+  "total_instruction_count": 21,
+  "total_memory_bytes": 0,
+  "total_memory_pages": 0,
+  "type_count": 1,
+  "type_usage": {
+    "(i32) -> (i32)": 1
+  }
+}
+[PASS] Stats: 1 functions, 21 instrs
+
+============================================================
+Test: Disassemble All: loop
+============================================================
+POST http://localhost:8007/api/disassemble/all
+{
+  "function_count": 1,
+  "functions": [
+    {
+      "function_index": 0,
+      "instruction_count": 21,
+      "is_import": false,
+      "locals": [
+        {
+          "count": 1,
+          "type": "i32"
+        }
+      ],
+      "type_index": 0,
+      "wat": "(func $0 (param i32) (result i32)\n  (local i32)\n  i32.const 0\n  local.set $var1\n  (block $label0\n    (loop $label1\n      local.get $var0\n      i32.const 1\n      i32.gt_s\n      br_if $label0\n      local.get $var1\n      local.get $var0\n      i32.add\n      local.set $var1\n      local.get $var0\n      i32.const 1\n      i32.sub\n      local.set $var0\n      br $label1\n  end\nend\n  local.get $var1\n  end\n)"
+    }
+  ],
+  "module_wat": "(module\n  (type $0 (func (param i32) (result i32)))\n  (export \"sum\" (func $0))\n\n  (func $0 (param i32) (result i32)\n    (local i32)\n    i32.const 0\n    local.set $var1\n    (block $label0\n      (loop $label1\n        local.get $var0\n        i32.const 1\n        i32.gt_s\n        br_if $label0\n        local.get $var1\n        local.get $var0\n        i32.add\n        local.set $var1\n        local.get $var0\n        i32.const 1\n        i32.sub\n        local.set $var0\n        br $label1\n    end\n  end\n    local.get $var1\n    end\n  )\n)"
+}
+[PASS] Module WAT: 528 chars
+
+
+############################################################
+Testing sample: multi_function
+############################################################
+
+============================================================
+Test: Get Sample: multi_function
+============================================================
+GET http://localhost:8007/api/samples/multi_function
+{
+  "binary_base64": "AGFzbQEAAAABCwJgAX8Bf2ABfwF/AwMCAAEHHAIPZG91YmxlX3BsdXNfb25lAAAGZG91YmxlAAEKEwIJACAAEAFBAWoLBwAgAEECbAs=",
+  "binary_hex": "0061736d01000000010b0260017f017f60017f017f0303020001071c020f646f75626c655f706c75735f6f6e65000006646f75626c6500010a130209002000100141016a0b0700200041026c0b",
+  "binary_size": 77,
+  "description": "Multiple functions with calls: double(x) * 2 + 1",
+  "name": "multi_function",
+  "usage": {
+    "curl_base64": "curl -s -X POST -H 'Content-Type: application/json' -d '{\"wasm_base64\":\"AGFzbQEAAAABCwJgAX8Bf2ABfwF/AwMCAAEHHAIPZG91YmxlX3BsdXNfb25lAAAGZG91YmxlAAEKEwIJACAAEAFBAWoLBwAgAEECbAs=\"}' http://localhost:8007/api/structure",
+    "curl_binary": "curl -s -X POST -H 'Content-Type: application/octet-stream' --data-binary \"@<(echo '0061736d01000000010b0260017f017f60017f017f0303020001071c020f646f75626c655f706c75735f6f6e65000006646f75626c6500010a130209002000100141016a0b0700200041026c0b' | xxd -r -p)\" http://localhost:8007/api/structure"
+  },
+  "wat_source": "(module\n  (func $double_plus_one (param i32) (result i32)\n    local.get 0\n    call $double\n    i32.const 1\n    i32.add)\n  (func $double (param i32) (result i32)\n    local.get 0\n    i32.const 2\n    i32.mul)\n  (export \"double_plus_one\" (func 0))\n  (export \"double\" (func 1))"
+}
+[PASS] Got sample binary: 77 bytes
+
+============================================================
+Test: Structure: multi_function
+============================================================
+POST http://localhost:8007/api/structure
+{
+  "binary_size": 77,
+  "magic": "0061736d",
+  "section_count": 4,
+  "sections": [
+    {
+      "id": 1,
+      "name": "Type",
+      "offset": 8,
+      "payload_offset": 10,
+      "payload_size": 11,
+      "size": 13
+    },
+    {
+      "id": 3,
+      "name": "Function",
+      "offset": 21,
+      "payload_offset": 23,
+      "payload_size": 3,
+      "size": 5
+    },
+    {
+      "id": 7,
+      "name": "Export",
+      "offset": 26,
+      "payload_offset": 28,
+      "payload_size": 28,
+      "size": 30
+    },
+    {
+      "id": 10,
+      "name": "Code",
+      "offset": 56,
+      "payload_offset": 58,
+      "payload_size": 19,
+      "size": 21
+    }
+  ],
+  "version": "01000000"
+}
+[PASS] Structure: 4 sections
+
+============================================================
+Test: Types: multi_function
+============================================================
+POST http://localhost:8007/api/types
+{
+  "exports": [
+    {
+      "index": 0,
+      "index_target": 0,
+      "kind": "func",
+      "name": "double_plus_one"
+    },
+    {
+      "index": 1,
+      "index_target": 1,
+      "kind": "func",
+      "name": "double"
+    }
+  ],
+  "functions": [
+    {
+      "code": {
+        "body_offset": 3,
+        "body_size": 8,
+        "index": 0,
+        "instructions": [
+          {
+            "full_opcode": "0x20",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 3,
+            "opcode": "local.get",
+            "opcode_byte": 32,
+            "operand_type": "localidx",
+            "operands": {
+              "local_index": 0
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x10",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 5,
+            "opcode": "call",
+            "opcode_byte": 16,
+            "operand_type": "funcidx",
+            "operands": {
+              "function_index": 1
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x41",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 7,
+            "opcode": "i32.const",
+            "opcode_byte": 65,
+            "operand_type": "i32",
+            "operands": {
+              "value": 1,
+              "value_hex": "0x1"
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x6A",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 9,
+            "opcode": "i32.add",
+            "opcode_byte": 106,
+            "operand_type": "none",
+            "operands": {},
+            "size": 1
+          },
+          {
+            "full_opcode": "0x0B",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 10,
+            "opcode": "end",
+            "opcode_byte": 11,
+            "operand_type": "none",
+            "operands": {},
+     
+... (truncated, total 4184 chars)
+[PASS] Types: 2 types, 2 exports
+
+============================================================
+Test: Disassemble func 0: multi_function
+============================================================
+POST http://localhost:8007/api/disassemble?func=0
+{
+  "function_index": 0,
+  "instruction_count": 5,
+  "is_import": false,
+  "locals": [],
+  "type_index": 0,
+  "wat": "(func $0 (param i32) (result i32)\n  local.get $var0\n  call $1\n  i32.const 1\n  i32.add\n  end\n)"
+}
+[PASS] Disassembled func 0: 5 instrs
+
+============================================================
+Test: CFG func 0: multi_function
+============================================================
+POST http://localhost:8007/api/cfg?func=0
+{
+  "basic_blocks": [
+    {
+      "id": "BB_0",
+      "instruction_count": 5,
+      "instruction_end": 4,
+      "instruction_start": 0,
+      "instructions": [
+        {
+          "offset": 3,
+          "opcode": "local.get",
+          "opcode_hex": "0x20",
+          "operands": {
+            "local_index": 0
+          }
+        },
+        {
+          "offset": 5,
+          "opcode": "call",
+          "opcode_hex": "0x10",
+          "operands": {
+            "function_index": 1
+          }
+        },
+        {
+          "offset": 7,
+          "opcode": "i32.const",
+          "opcode_hex": "0x41",
+          "operands": {
+            "value": 1,
+            "value_hex": "0x1"
+          }
+        },
+        {
+          "offset": 9,
+          "opcode": "i32.add",
+          "opcode_hex": "0x6A",
+          "operands": {}
+        },
+        {
+          "offset": 10,
+          "opcode": "end",
+          "opcode_hex": "0x0B",
+          "operands": {}
+        }
+      ],
+      "start_offset": 3,
+      "type": "code"
+    }
+  ],
+  "block_count": 1,
+  "dot_format": "digraph function_0 {\n  rankdir=TD;\n  node [shape=box, style=filled, fillcolor=lightgray, fontname=\"Courier\"];\n  edge [fontname=\"Courier\"];\n\n  ENTRY [shape=ellipse, fillcolor=palegreen];\n  EXIT [shape=ellipse, fillcolor=pink];\n\n  ENTRY -> BB_0;\n\n  BB_0 [fillcolor=lightgray, label=<<b>BB_0</b><br/><i>[code]</i><br/><font point-size=\"9\">local.get ...<br/>call ...<br/>i32.const ...<br/>i32.add<br/>end<br/></font>>];\n\n}",
+  "edge_count": 0,
+  "edges": [],
+  "function_index": 0,
+  "graphviz_render_hint": "Save to .dot file and run: dot -Tpng cfg.dot -o cfg.png"
+}
+[PASS] CFG: 1 blocks, 0 edges
+
+============================================================
+Test: Stats: multi_function
+============================================================
+POST http://localhost:8007/api/stats
+{
+  "average_instructions_per_function": 4.5,
+  "binary_size": 77,
+  "code_density": 27.27,
+  "code_section_size": 21,
+  "data_section_size": 0,
+  "data_segment_count": 0,
+  "element_segment_count": 0,
+  "export_count": 2,
+  "exports_by_kind": {
+    "func": 2
+  },
+  "features": {
+    "bulk_memory": false,
+    "gc": false,
+    "multi_value": false,
+    "nontrapping_fptoint": false,
+    "reference_types": false,
+    "sign_extension": false,
+    "simd": false
+  },
+  "function_count": 2,
+  "global_count": 0,
+  "has_start_function": false,
+  "import_count": 0,
+  "imported_function_count": 0,
+  "imports_by_kind": {},
+  "local_function_count": 2,
+  "memory_count": 0,
+  "mutable_global_count": 0,
+  "opcode_top_15": [
+    {
+      "count": 2,
+      "opcode": "end",
+      "percentage": 22.22
+    },
+    {
+      "count": 2,
+      "opcode": "i32.const",
+      "percentage": 22.22
+    },
+    {
+      "count": 2,
+      "opcode": "local.get",
+      "percentage": 22.22
+    },
+    {
+      "count": 1,
+      "opcode": "call",
+      "percentage": 11.11
+    },
+    {
+      "count": 1,
+      "opcode": "i32.add",
+      "percentage": 11.11
+    },
+    {
+      "count": 1,
+      "opcode": "i32.mul",
+      "percentage": 11.11
+    }
+  ],
+  "section_count": 4,
+  "sections_by_type": {
+    "Code": 1,
+    "Export": 1,
+    "Function": 1,
+    "Type": 1
+  },
+  "table_count": 0,
+  "total_data_size": 0,
+  "total_instruction_count": 9,
+  "total_memory_bytes": 0,
+  "total_memory_pages": 0,
+  "type_count": 2,
+  "type_usage": {
+    "(i32) -> (i32)": 2
+  }
+}
+[PASS] Stats: 2 functions, 9 instrs
+
+============================================================
+Test: Disassemble All: multi_function
+============================================================
+POST http://localhost:8007/api/disassemble/all
+{
+  "function_count": 2,
+  "functions": [
+    {
+      "function_index": 0,
+      "instruction_count": 5,
+      "is_import": false,
+      "locals": [],
+      "type_index": 0,
+      "wat": "(func $0 (param i32) (result i32)\n  local.get $var0\n  call $1\n  i32.const 1\n  i32.add\n  end\n)"
+    },
+    {
+      "function_index": 1,
+      "instruction_count": 4,
+      "is_import": false,
+      "locals": [],
+      "type_index": 1,
+      "wat": "(func $1 (param i32) (result i32)\n  local.get $var0\n  i32.const 2\n  i32.mul\n  end\n)"
+    }
+  ],
+  "module_wat": "(module\n  (type $0 (func (param i32) (result i32)))\n  (type $1 (func (param i32) (result i32)))\n  (export \"double_plus_one\" (func $0))\n  (export \"double\" (func $1))\n\n  (func $0 (param i32) (result i32)\n    local.get $var0\n    call $1\n    i32.const 1\n    i32.add\n    end\n  )\n\n  (func $1 (param i32) (result i32)\n    local.get $var0\n    i32.const 2\n    i32.mul\n    end\n  )\n)"
+}
+[PASS] Module WAT: 372 chars
+
+
+############################################################
+Testing sample: fibonacci
+############################################################
+
+============================================================
+Test: Get Sample: fibonacci
+============================================================
+GET http://localhost:8007/api/samples/fibonacci
+{
+  "binary_base64": "AGFzbQEAAAABBgFgAX8BfwMCAQAHBwEDZmliAAAKHgEcACAAQQJJBH8gAAUgAEEBaxAAIABBAmsQAGoLCw==",
+  "binary_hex": "0061736d0100000001060160017f017f030201000707010366696200000a1e011c002000410249047f200005200041016b1000200041026b10006a0b0b",
+  "binary_size": 61,
+  "description": "Recursive Fibonacci with if/else",
+  "name": "fibonacci",
+  "usage": {
+    "curl_base64": "curl -s -X POST -H 'Content-Type: application/json' -d '{\"wasm_base64\":\"AGFzbQEAAAABBgFgAX8BfwMCAQAHBwEDZmliAAAKHgEcACAAQQJJBH8gAAUgAEEBaxAAIABBAmsQAGoLCw==\"}' http://localhost:8007/api/structure",
+    "curl_binary": "curl -s -X POST -H 'Content-Type: application/octet-stream' --data-binary \"@<(echo '0061736d0100000001060160017f017f030201000707010366696200000a1e011c002000410249047f200005200041016b1000200041026b10006a0b0b' | xxd -r -p)\" http://localhost:8007/api/structure"
+  },
+  "wat_source": "(module\n  (func $fib (param i32) (result i32)\n    local.get 0\n    i32.const 2\n    i32.lt_u\n    if (result i32)\n      local.get 0\n    else\n      local.get 0\n      i32.const 1\n      i32.sub\n      call 0\n      local.get 0\n      i32.const 2\n      i32.sub\n      call 0\n      i32.add\n    end)\n  (export \"fib\" (func 0)))"
+}
+[PASS] Got sample binary: 61 bytes
+
+============================================================
+Test: Structure: fibonacci
+============================================================
+POST http://localhost:8007/api/structure
+{
+  "binary_size": 61,
+  "magic": "0061736d",
+  "section_count": 4,
+  "sections": [
+    {
+      "id": 1,
+      "name": "Type",
+      "offset": 8,
+      "payload_offset": 10,
+      "payload_size": 6,
+      "size": 8
+    },
+    {
+      "id": 3,
+      "name": "Function",
+      "offset": 16,
+      "payload_offset": 18,
+      "payload_size": 2,
+      "size": 4
+    },
+    {
+      "id": 7,
+      "name": "Export",
+      "offset": 20,
+      "payload_offset": 22,
+      "payload_size": 7,
+      "size": 9
+    },
+    {
+      "id": 10,
+      "name": "Code",
+      "offset": 29,
+      "payload_offset": 31,
+      "payload_size": 30,
+      "size": 32
+    }
+  ],
+  "version": "01000000"
+}
+[PASS] Structure: 4 sections
+
+============================================================
+Test: Types: fibonacci
+============================================================
+POST http://localhost:8007/api/types
+{
+  "exports": [
+    {
+      "index": 0,
+      "index_target": 0,
+      "kind": "func",
+      "name": "fib"
+    }
+  ],
+  "functions": [
+    {
+      "code": {
+        "body_offset": 3,
+        "body_size": 27,
+        "index": 0,
+        "instructions": [
+          {
+            "full_opcode": "0x20",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 3,
+            "opcode": "local.get",
+            "opcode_byte": 32,
+            "operand_type": "localidx",
+            "operands": {
+              "local_index": 0
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x41",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 5,
+            "opcode": "i32.const",
+            "opcode_byte": 65,
+            "operand_type": "i32",
+            "operands": {
+              "value": 2,
+              "value_hex": "0x2"
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x49",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 7,
+            "opcode": "i32.lt_u",
+            "opcode_byte": 73,
+            "operand_type": "none",
+            "operands": {},
+            "size": 1
+          },
+          {
+            "full_opcode": "0x04",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 8,
+            "opcode": "if",
+            "opcode_byte": 4,
+            "operand_type": "blocktype",
+            "operands": {
+              "blocktype": {
+                "type": "i32"
+              }
+            },
+            "size": 2
+          },
+          {
+            "full_opcode": "0x20",
+            "is_extended": false,
+            "is_simd": false,
+            "offset": 10,
+            "opcode": "local.get",
+            "opcode_byte": 32,
+            "operand_type": "localidx",
+            "operands": {
+              "local_index": 0
+            },
+            "size": 2
+ 
+... (truncated, total 6351 chars)
+[PASS] Types: 1 types, 1 exports
+
+============================================================
+Test: Disassemble func 0: fibonacci
+============================================================
+POST http://localhost:8007/api/disassemble?func=0
+{
+  "function_index": 0,
+  "instruction_count": 17,
+  "is_import": false,
+  "locals": [],
+  "type_index": 0,
+  "wat": "(func $0 (param i32) (result i32)\n  local.get $var0\n  i32.const 2\n  i32.lt_u\n  (if $label0 (result i32)\n    (then\n      local.get $var0\n    )\n    (else\n      local.get $var0\n      i32.const 1\n      i32.sub\n      call $0\n      local.get $var0\n      i32.const 2\n      i32.sub\n      call $0\n      i32.add\n)\nend\n  end\n)"
+}
+[PASS] Disassembled func 0: 17 instrs
+
+============================================================
+Test: CFG func 0: fibonacci
+============================================================
+POST http://localhost:8007/api/cfg?func=0
+{
+  "basic_blocks": [
+    {
+      "id": "BB_0",
+      "instruction_count": 3,
+      "instruction_end": 2,
+      "instruction_start": 0,
+      "instructions": [
+        {
+          "offset": 3,
+          "opcode": "local.get",
+          "opcode_hex": "0x20",
+          "operands": {
+            "local_index": 0
+          }
+        },
+        {
+          "offset": 5,
+          "opcode": "i32.const",
+          "opcode_hex": "0x41",
+          "operands": {
+            "value": 2,
+            "value_hex": "0x2"
+          }
+        },
+        {
+          "offset": 7,
+          "opcode": "i32.lt_u",
+          "opcode_hex": "0x49",
+          "operands": {}
+        }
+      ],
+      "start_offset": 3,
+      "type": "code"
+    },
+    {
+      "id": "BB_1",
+      "instruction_count": 2,
+      "instruction_end": 4,
+      "instruction_start": 3,
+      "instructions": [
+        {
+          "offset": 8,
+          "opcode": "if",
+          "opcode_hex": "0x04",
+          "operands": {
+            "blocktype": {
+              "type": "i32"
+            }
+          }
+        },
+        {
+          "offset": 10,
+          "opcode": "local.get",
+          "opcode_hex": "0x20",
+          "operands": {
+            "local_index": 0
+          }
+        }
+      ],
+      "start_offset": 8,
+      "type": "if_cond"
+    },
+    {
+      "id": "BB_2",
+      "instruction_count": 1,
+      "instruction_end": 5,
+      "instruction_start": 5,
+      "instructions": [
+        {
+          "offset": 12,
+          "opcode": "else",
+          "opcode_hex": "0x05",
+          "operands": {}
+        }
+      ],
+      "start_offset": 12,
+      "type": "else"
+    },
+    {
+      "id": "BB_3",
+      "instruction_count": 10,
+      "instruction_end": 15,
+      "instruction_start": 6,
+      "instructions": [
+        {
+          "offset": 13,
+          "opcode": "local.get",
+          "opcode_hex": "0x20",
+          "operands": {
+            "local_index": 0
+          }
+        },
+        {
+          "offset": 15,
+         
+... (truncated, total 5615 chars)
+[PASS] CFG: 5 blocks, 4 edges
+
+============================================================
+Test: Stats: fibonacci
+============================================================
+POST http://localhost:8007/api/stats
+{
+  "average_instructions_per_function": 17.0,
+  "binary_size": 61,
+  "code_density": 52.46,
+  "code_section_size": 32,
+  "data_section_size": 0,
+  "data_segment_count": 0,
+  "element_segment_count": 0,
+  "export_count": 1,
+  "exports_by_kind": {
+    "func": 1
+  },
+  "features": {
+    "bulk_memory": false,
+    "gc": false,
+    "multi_value": false,
+    "nontrapping_fptoint": false,
+    "reference_types": false,
+    "sign_extension": false,
+    "simd": false
+  },
+  "function_count": 1,
+  "global_count": 0,
+  "has_start_function": false,
+  "import_count": 0,
+  "imported_function_count": 0,
+  "imports_by_kind": {},
+  "local_function_count": 1,
+  "memory_count": 0,
+  "mutable_global_count": 0,
+  "opcode_top_15": [
+    {
+      "count": 4,
+      "opcode": "local.get",
+      "percentage": 23.53
+    },
+    {
+      "count": 3,
+      "opcode": "i32.const",
+      "percentage": 17.65
+    },
+    {
+      "count": 2,
+      "opcode": "call",
+      "percentage": 11.76
+    },
+    {
+      "count": 2,
+      "opcode": "end",
+      "percentage": 11.76
+    },
+    {
+      "count": 2,
+      "opcode": "i32.sub",
+      "percentage": 11.76
+    },
+    {
+      "count": 1,
+      "opcode": "else",
+      "percentage": 5.88
+    },
+    {
+      "count": 1,
+      "opcode": "i32.add",
+      "percentage": 5.88
+    },
+    {
+      "count": 1,
+      "opcode": "i32.lt_u",
+      "percentage": 5.88
+    },
+    {
+      "count": 1,
+      "opcode": "if",
+      "percentage": 5.88
+    }
+  ],
+  "section_count": 4,
+  "sections_by_type": {
+    "Code": 1,
+    "Export": 1,
+    "Function": 1,
+    "Type": 1
+  },
+  "table_count": 0,
+  "total_data_size": 0,
+  "total_instruction_count": 17,
+  "total_memory_bytes": 0,
+  "total_memory_pages": 0,
+  "type_count": 1,
+  "type_usage": {
+    "(i32) -> (i32)": 1
+  }
+}
+[PASS] Stats: 1 functions, 17 instrs
+
+============================================================
+Test: Disassemble All: fibonacci
+============================================================
+POST http://localhost:8007/api/disassemble/all
+{
+  "function_count": 1,
+  "functions": [
+    {
+      "function_index": 0,
+      "instruction_count": 17,
+      "is_import": false,
+      "locals": [],
+      "type_index": 0,
+      "wat": "(func $0 (param i32) (result i32)\n  local.get $var0\n  i32.const 2\n  i32.lt_u\n  (if $label0 (result i32)\n    (then\n      local.get $var0\n    )\n    (else\n      local.get $var0\n      i32.const 1\n      i32.sub\n      call $0\n      local.get $var0\n      i32.const 2\n      i32.sub\n      call $0\n      i32.add\n)\nend\n  end\n)"
+    }
+  ],
+  "module_wat": "(module\n  (type $0 (func (param i32) (result i32)))\n  (export \"fib\" (func $0))\n\n  (func $0 (param i32) (result i32)\n    local.get $var0\n    i32.const 2\n    i32.lt_u\n    (if $label0 (result i32)\n      (then\n        local.get $var0\n      )\n      (else\n        local.get $var0\n        i32.const 1\n        i32.sub\n        call $0\n        local.get $var0\n        i32.const 2\n        i32.sub\n        call $0\n        i32.add\n  )\n  end\n    end\n  )\n)"
+}
+[PASS] Module WAT: 441 chars
+
+============================================================
+ALL TESTS COMPLETED
+============================================================

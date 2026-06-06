@@ -1,0 +1,140 @@
+WebAssembly Parser API - Curl Verification Results
+============================================================
+============================================================
+WebAssembly Parser API - Curl Verification
+============================================================
+
+[1/6] GET /api/samples
+OK: Found 6 samples
+  - simple_arithmetic: Simple arithmetic: (a + b) * 2 - 10
+  - control_flow: Control flow: absolute value with if/else
+  - memory_rw: Memory read/write operations with initial data
+  - loop: Loop: sum from 1 to N using loop/block
+  - multi_function: Multiple functions with calls: double(x) * 2 + 1
+  - fibonacci: Recursive Fibonacci with if/else
+
+[2/6] Testing sample: simple_arithmetic
+  Structure: 4 sections
+  Disassemble: 8 instrs
+  WAT:
+    (func $0 (param i32) (param i32) (result i32)
+      local.get $var0
+      local.get $var1
+      i32.add
+      i32.const 2
+      i32.mul
+      i32.const 10
+      i32.sub
+      end
+    )
+
+[3/6] Testing sample: control_flow
+  Disassemble: 12 instrs
+  WAT:
+    (func $0 (param i32) (result i32)
+      local.get $var0
+      i32.const 0
+      i32.gt_s
+      (if $label0 (result i32)
+        (then
+          local.get $var0
+          i32.const 1
+          i32.add
+        )
+        (else
+          local.get $var0
+          i32.neg
+    )
+    end
+      end
+    )
+  [PASS] i32.neg correctly disassembled!
+  CFG: 5 blocks, 4 edges
+  DOT format (partial):
+    digraph function_0 {
+      rankdir=TD;
+      node [shape=box, style=filled, fillcolor=lightgray, fontname="Courier"];
+      edge [fontname="Courier"];
+    
+      ENTRY [shape=ellipse, fillcolor=palegreen];
+      EXIT [shape=ellipse, fillcolor=pink];
+    
+      ENTRY -> BB_0;
+    
+      BB_0 [fillcolor=lightgray, label=<<b>BB_0</b><br/><i>[code]</i><br/><font point-size="9">local.get ...<br/>i32.const ...<br/>i32.gt_s<br/></font>>];
+      BB_1 [fillcolor=lightyellow, label=<<b>BB_1</b><br/><i>[if_cond]</i><br/><font point-size="9">if ...<br/>local.get ...<br/>i32.const ...<br/>i32.add<br/></font>>];
+      BB_2 [fillcolor=lightyellow, label=<<b>BB_2</b><br/><i>[else]</i><br/><font point-size="9">else<br/></font>>];
+      BB_3 [fillcolor=lightgray, label=<<b>BB_3</b><br/><i>[code]</i><br/><font point-size="9">local.get ...<br/>i32.neg<br/>end<br/></font>>];
+      BB_4 [fillcolor=lightgray, label=<<b>BB_4</b><br/><i>[code]</i><br/><font point-size="9">end<br/></font>>];
+
+[4/6] Testing sample: loop
+  Disassemble: 21 instrs
+  WAT (first 15 lines):
+    (func $0 (param i32) (result i32)
+      (local i32)
+      i32.const 0
+      local.set $var1
+      (block $label0
+        (loop $label1
+          local.get $var0
+          i32.const 1
+          i32.gt_s
+          br_if $label0
+          local.get $var1
+          local.get $var0
+          i32.add
+          local.set $var1
+          local.get $var0
+  CFG: 7 blocks, 7 edges
+
+[5/6] Testing sample: memory_rw
+  Types: 1 memories, 2 exports
+  Stats: 0 pages (0 bytes)
+  Features used: []
+
+[6/6] Testing sample: fibonacci
+  Disassemble: 17 instrs
+  WAT (first 15 lines):
+    (func $0 (param i32) (result i32)
+      local.get $var0
+      i32.const 2
+      i32.lt_u
+      (if $label0 (result i32)
+        (then
+          local.get $var0
+        )
+        (else
+          local.get $var0
+          i32.const 1
+          i32.sub
+          call $0
+          local.get $var0
+          i32.const 2
+  CFG: 5 blocks, 4 edges
+  Stats: 1 functions
+  Top opcodes:
+    local.get: 4 (23.53%)
+    i32.const: 3 (17.65%)
+    call: 2 (11.76%)
+    end: 2 (11.76%)
+    i32.sub: 2 (11.76%)
+
+============================================================
+All API endpoints verified successfully!
+============================================================
+
+Available endpoints:
+  POST /api/structure    - Module structure overview
+  POST /api/types        - Type signatures and symbols
+  POST /api/disassemble  - Disassemble function (?func=N)
+  POST /api/disassemble/all - Disassemble entire module
+  POST /api/cfg          - Control flow graph (?func=N)
+  POST /api/stats        - Module statistics
+  GET  /api/samples      - List test samples
+  GET  /api/samples/<name> - Get sample binary
+
+Example curl commands:
+  curl -s http://localhost:8007/api/samples
+  curl -s -X POST -H "Content-Type: application/octet-stream" --data-binary @simple.wasm http://localhost:8007/api/structure
+  curl -s -X POST -H "Content-Type: application/octet-stream" --data-binary @simple.wasm "http://localhost:8007/api/disassemble?func=0"
+  curl -s -X POST -H "Content-Type: application/octet-stream" --data-binary @simple.wasm "http://localhost:8007/api/cfg?func=0"
